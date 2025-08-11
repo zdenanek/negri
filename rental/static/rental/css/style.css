@@ -1,0 +1,87 @@
+/* Navbar styles */
+.navbar-custom {
+    background-color: #d32f2f; /* red */
+}
+.navbar-custom .navbar-brand,
+.navbar-custom .nav-link {
+    color: #ffffff;
+}
+.navbar-custom .nav-link:hover {
+    color: #ffeb3b; /* subtle yellow accent */
+}
+
+/* Footer styles */
+footer {
+    background-color: #333333;
+    color: #ffffff;
+}
+footer a {
+    color: #ffffff;
+    text-decoration: underline;
+}
+footer a:hover {
+    color: #ffeb3b;
+}
+
+/* Body background image */
+body {
+    background-image: url('../images/gorilla_riding_trailbike.webp');
+    background-size: cover;
+    background-position: top;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* Main content styles with semi-transparent overlay */
+#main-content {
+    position: relative;
+    padding: 20px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.8); /* semi-transparent white for main content */
+    z-index: 1; /* Ensures it's above the background */
+}
+
+/* Optional overlay for better readability */
+#main-content::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.3); /* white overlay with transparency */
+    z-index: -1; /* Places behind the content */
+    border-radius: 8px; /* Matches content's border radius */
+}
+
+/* Bike list styles */
+.bike-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px; /* space between items */
+    justify-content: center;
+}
+
+.bike-item {
+    flex: 1 1 250px; /* allows items to grow, shrink, and sets a base width */
+    max-width: 600px;
+    text-align: center;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background-color: #f9f9f9;
+    overflow: hidden;
+}
+
+.bike-item img {
+    width: 100%; /* fits image within item */
+    height: auto; /* keeps aspect ratio */
+    border-radius: 4px;
+    display: block;
+}
+
+/* Bike card image */
+.card-img-top {
+    height: 200px;
+    object-fit: cover;
+}

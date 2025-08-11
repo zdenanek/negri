@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Seznam bajků{% endblock %}
+
+{% load static %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        {% for bike in bikes %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <!-- Bike Image -->
+                {% if bike.image %}
+                    <img src="{{ bike.image.url }}" class="card-img-top" alt="{{ bike.brand }} {{ bike.model }}">
+                {% else %}
+                    <img src="{% static 'rental/images/bicycle-pictogram.svg' %}" class="card-img-top" alt="Výchozí obrázek bajku">
+                {% endif %}
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ bike.brand }} {{ bike.model }}</h5>
+                        {% if user.is_authenticated and bike.owner == user or user.is_superuser %}
+                            <a href="{% url 'bike-update' bike.id %}" class="btn btn-outline-dark btn-sm">Upravit bajk</a>
+                        {% endif %}
+                        {% if user == bike.owner or user.is_superuser %}
+                            <a href="{% url 'update-owner' 'bike' bike.id %}" class="btn btn-sm btn-outline-secondary">Změnit majitele</a>
+                        {% endif %}
+                    <p class="card-text">
+                        <strong>Ročník:</strong> {{ bike.year }}<br>
+                        <strong>Typ:</strong> {{ bike.get_type_display }}<br>
+                        <strong>Barva:</strong> {{ bike.color }}<br>
+                        <strong>K mání:</strong> {{ bike.available|yesno:"Ano,Ne" }}<br>
+                    </p>
+                    <p class="card-text">Vlastník: {{ bike.owner }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

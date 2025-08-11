@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'rental/css/style.css' %}">
+    <title>{% block title %}Crnci - klub bajkerů{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+</head>
+<body>
+<header>
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'home' %}">Crnci Bike Club</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'bike-list' %}">Bajky</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'part-list' %}">Díly</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'equipment-list' %}">Vybavení</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'borrowed-items-list' %}">Půjčeno</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'calendar' %}">Kalendář</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'post-list' %}">Fórum</a>
+                    </li>
+                </ul>
+
+                <!-- User Profile/Authentication Links -->
+                <ul class="navbar-nav ms-auto">
+                    {% if user.is_authenticated %}
+                        <!-- Add links for adding and managing bikes only for authenticated users -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="addItemDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Přidej položku
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="addItemDropdown">
+                                <a class="dropdown-item" href="{% url 'bike-add' %}">Přidej bajk</a>
+                                <a class="dropdown-item" href="{% url 'part-add' %}">Přidej díl</a>
+                                <a class="dropdown-item" href="{% url 'equipment-add' %}">Přidej vybavení</a>
+                            </div>
+                        </li>
+                        <!-- Dropdown for user profile and logout -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'logout' %}">Logout</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'login' %}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'register' %}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<div id="main-content" class="container mt-4">
+    {% if messages %}
+    <ul>
+        {% for message in messages %}
+        <li>{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+</div>
+
+<footer class="text-center py-4 mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <h5>About Crnci Bike Club</h5>
+                <p>We are a community of biking enthusiasts sharing resources, equipment, and knowledge. Join us on our next adventure!</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <a href="{% url 'contact' %}" class="text-white me-2">Contact Us</a>
+                <a href="{% url 'terms' %}" class="text-white me-2">Terms of Service</a>
+                <a href="{% url 'privacy' %}" class="text-white">Privacy Policy</a>
+            </div>
+        </div>
+        <div class="text-center mt-3">
+            &copy; {{ current_year }} Crnci Bike Club. All rights reserved.
+        </div>
+    </div>
+</footer>
+
+<!-- JavaScript dependencies -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>

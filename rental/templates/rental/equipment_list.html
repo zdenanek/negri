@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Seznam vybavení{% endblock %}
+
+{% load static %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        {% for equip in equipment %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+
+                {% if equip.image %}
+                    <img src="{{ equip.image.url }}" class="card-img-top" alt="{{ equip.name }}">
+                {% else %}
+                    <img src="{% static 'rental/images/tools-silhouette-000000-original.svg' %}" class="card-img-top" alt="Výchozí obrázek vybavení">
+                {% endif %}
+
+                <div class="card-body">
+                    <h5 class="card-title">{{ equip.name }}</h5>
+                        {% if user.is_authenticated and equip.owner == user or user.is_superuser %}
+                            <a href="{% url 'equipment-update' equip.id %}" class="btn btn-outline-dark btn-sm">Upravit vybavení</a>
+                        {% endif %}
+                        {% if user == equip.owner or user.is_superuser %}
+                            <a href="{% url 'update-owner' 'equipment' equip.id %}" class="btn btn-sm btn-outline-secondary">Změnit majitele</a>
+                        {% endif %}
+                    <p class="card-text">
+                        <strong>Rozměr:</strong> {{ equip.size }}<br>
+                        <strong>Materiál:</strong> {{ equip.material }}<br>
+                        <strong>Barva:</strong> {{ equip.color }}<br>
+                        <strong>K mání:</strong> {{ equip.available|yesno:"Ano,Ne" }}<br>
+                    </p>
+                    <p class="card-text">Vlastník: {{ equip.owner }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

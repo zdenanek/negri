@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Vypůjčený věci{% endblock %}
+
+{% block content %}
+<h2>Vypůjčený věci</h2>
+{% if borrowed_items %}
+    <ul>
+        {% for item in borrowed_items %}
+            <li>
+                <strong>{{ item.name }}</strong> (Majitel: {{ item.owner }})
+                - Aktuálně má: {{ item.temporary_owner }}
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>Všechno je k mání, nikdo si nic nepučil.</p>
+{% endif %}
+{% endblock %}
