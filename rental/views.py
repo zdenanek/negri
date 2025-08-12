@@ -148,6 +148,17 @@ class PartUpdateView(LoginRequiredMixin, UpdateView):
     template_name = "rental/part_form.html"
     success_url = "/rental/part-list/"
 
+
+class PartDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+    model = Part
+    template_name = 'rental/part_confirm_delete.html'
+    success_url = reverse_lazy('part-list')
+
+    def test_func(self):
+        part = self.get_object()
+        return self.request.user == part.owner or self.request.user.is_superuser
+
+
 class EquipmentListView(ListView):
     model = Equipment
     template_name = "rental/equipment_list.html"

@@ -1,6 +1,6 @@
 from django.urls import path
 from . import views
-from .views import BikeCreateView, BikeUpdateView, BikeDeleteView, update_owner, PartCreateView, PartUpdateView, EquipmentCreateView, \
+from .views import BikeCreateView, BikeUpdateView, BikeDeleteView, update_owner, PartCreateView, PartUpdateView, PartDeleteView, EquipmentCreateView, \
     EquipmentUpdateView, EquipmentDeleteView
 
 urlpatterns = [
@@ -11,6 +11,7 @@ urlpatterns = [
     path('part-list/', views.PartListView.as_view(), name='part-list'),
     path('part/add/', PartCreateView.as_view(), name='part-add'),
     path('part/update/<int:pk>/', PartUpdateView.as_view(), name='part-update'),
+    path('part/delete/<int:pk>/', PartDeleteView.as_view(), name='part-delete'),
     path('equipment-list/', views.EquipmentListView.as_view(), name='equipment-list'),
     path('equipment/add/', EquipmentCreateView.as_view(), name='equipment-add'),
     path('equipment/update/<int:pk>/', EquipmentUpdateView.as_view(), name='equipment-update'),
