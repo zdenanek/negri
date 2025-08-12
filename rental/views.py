@@ -54,6 +54,11 @@ class BikeCreateView(LoginRequiredMixin, CreateView):
     template_name = "rental/bike_form.html"
     success_url = "/rental/bike-list/"
 
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
+
 class BikeUpdateView(LoginRequiredMixin, UpdateView):
     model = Bike
     form_class = BikeForm
@@ -121,6 +126,11 @@ class PartCreateView(LoginRequiredMixin, CreateView):
     template_name = "rental/part_form.html"
     success_url = "/rental/part-list/"
 
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
+
 class PartUpdateView(LoginRequiredMixin, UpdateView):
     model = Part
     form_class = PartForm
@@ -141,6 +151,11 @@ class EquipmentCreateView(LoginRequiredMixin, CreateView):
     form_class = EquipmentForm
     template_name = "rental/equipment_form.html"
     success_url = "/rental/equipment-list/"
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
+
 
 class EquipmentUpdateView(LoginRequiredMixin, UpdateView):
     model = Equipment
