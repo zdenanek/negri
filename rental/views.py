@@ -174,6 +174,18 @@ class EquipmentUpdateView(LoginRequiredMixin, UpdateView):
     template_name = "rental/equipment_form.html"
     success_url = "/rental/equipment-list/"
 
+
+class EquipmentDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+    model = Equipment
+    template_name = 'rental/equipment_confirm_delete.html'
+    success_url = reverse_lazy('equipment-list')
+
+    def test_func(self):
+        equipment = self.get_object()
+        return self.request.user == equipment.owner or self.request.user.is_superuser
+
+
+
 def calendar_view(request):
     return render(request, 'calendar.html')
 

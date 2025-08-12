@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <h2>Smazat vybavení</h2>
+  <form method="post">
+    {% csrf_token %}
+    <p>Opravdu chceš smazat vybavení "{{ object.name }}"?</p>
+    <button type="submit" class="btn btn-danger">Smazat</button>
+    <a href="{% url 'equipment-list' %}" class="btn btn-secondary">Zrušit</a>
+  </form>
+{% endblock %}
