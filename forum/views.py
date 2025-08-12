@@ -2,6 +2,9 @@ from django.shortcuts import render
 from django.views.generic import ListView, DetailView, CreateView, UpdateView
 
 
+def under_construction(request):
+    return render(request, 'forum/under_construction.html')
+
 class PostListView(ListView):
     pass
 

@@ -2,5 +2,5 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    path('post-list/', views.PostListView.as_view(), name='post-list'),
+    path('post-list/', views.under_construction, name='post-list'),
 ]
