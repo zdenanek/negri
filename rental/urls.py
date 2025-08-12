@@ -1,12 +1,13 @@
 from django.urls import path
 from . import views
-from .views import BikeCreateView, BikeUpdateView, update_owner, PartCreateView, PartUpdateView, EquipmentCreateView, \
+from .views import BikeCreateView, BikeUpdateView, BikeDeleteView, update_owner, PartCreateView, PartUpdateView, EquipmentCreateView, \
     EquipmentUpdateView
 
 urlpatterns = [
     path('bike-list/', views.BikeListView.as_view(), name='bike-list'),
     path('bike/add/', BikeCreateView.as_view(), name='bike-add'),
     path('bike/update/<int:pk>/', BikeUpdateView.as_view(), name='bike-update'),
+    path('bike/delete/<int:pk>/', BikeDeleteView.as_view(), name='bike-delete'),
     path('part-list/', views.PartListView.as_view(), name='part-list'),
     path('part/add/', PartCreateView.as_view(), name='part-add'),
     path('part/update/<int:pk>/', PartUpdateView.as_view(), name='part-update'),

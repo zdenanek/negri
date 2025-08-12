@@ -3,11 +3,11 @@ from pyexpat.errors import messages
 from django.apps import apps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 # from django.shortcuts import render, get_object_or_404, redirect
-from django.views.generic import ListView, DetailView, CreateView, UpdateView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
 from .forms import BikeForm, OwnerUpdateForm, PartForm, EquipmentForm
 from .models import Bike, Part, Equipment
@@ -64,6 +64,17 @@ class BikeUpdateView(LoginRequiredMixin, UpdateView):
     form_class = BikeForm
     template_name = "rental/bike_form.html"
     success_url = "/rental/bike-list/"
+
+
+class BikeDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+    model = Bike
+    template_name = 'rental/bike_confirm_delete.html'
+    success_url = reverse_lazy('bike-list')
+
+    def test_func(self):
+        bike = self.get_object()
+        return self.request.user == bike.owner or self.request.user.is_superuser
+
 
 # @login_required
 # def update_bike_owner(request, bike_id):
