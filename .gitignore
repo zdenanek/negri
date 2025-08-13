@@ -13,6 +13,7 @@ db.sqlite3
 
 # Static folder at project root
 /static/
+/staticfiles/
 
 # macOS
 ._*
@@ -30,3 +31,6 @@ $RECYCLE.BIN/
 .vscode/
 .history/
 *.code-workspace
+
+# media
+/media/
