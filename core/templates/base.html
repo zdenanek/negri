@@ -34,7 +34,10 @@
                         <a class="nav-link" href="{% url 'calendar' %}">Kalendář</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'post-list' %}">Fórum</a>
+                        <a class="nav-link" href="{% url 'post-list' %}">Kronika</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'forum-post-list' %}">Fórum</a>
                     </li>
                 </ul>
 
@@ -50,6 +53,7 @@
                                 <a class="dropdown-item" href="{% url 'bike-add' %}">Přidej bajk</a>
                                 <a class="dropdown-item" href="{% url 'part-add' %}">Přidej díl</a>
                                 <a class="dropdown-item" href="{% url 'equipment-add' %}">Přidej vybavení</a>
+                                <a class="dropdown-item" href="{% url 'post-add' %}">Přidej příspěvek</a>
                             </div>
                         </li>
                         <!-- Dropdown for user profile and logout -->

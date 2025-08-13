@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ post.title }}</h1>
+<p>{{ post.created_at|date:"d.m.Y H:i" }} – {{ post.author }}</p>
+<div>{{ post.content|linebreaks }}</div>
+
+{% if user == post.author or user.is_superuser %}
+    <a href="{% url 'post-update' slug=post.slug %}">Upravit</a> |
+    <a href="{% url 'post-delete' slug=post.slug %}">Smazat</a>
+{% endif %}
+{% endblock %}

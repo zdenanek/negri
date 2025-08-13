@@ -5,4 +5,29 @@
 {% block content %}
 <h1>Tož vitaj na webovkách Crnců!</h1>
 <p>Na tvojem rozcestníku pro sdílení bajků, dílů a vercajku.</p>
+
+<hr>
+
+<h2>Kronika</h2>
+{% for post in posts %}
+    <article>
+        <h3>
+            <a href="{% url 'post-detail' post.slug %}">
+                {{ post.title }}
+            </a>
+        </h3>
+        <p>
+            {{ post.content|truncatewords:30 }}
+        </p>
+        <p>
+            <small>
+                {{ post.created_at|date:"j. n. Y"}}
+            </small>
+        </p>
+    </article>
+{% empty %}
+    <p>
+        Zatím tu nejsou žádné příspěvky
+    </p>
+{% endfor %}
 {% endblock %}

@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'forum',
     'core',
     'authentication',
+    'blog',
 ]
 
 MIDDLEWARE = [
