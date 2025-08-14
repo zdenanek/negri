@@ -18,9 +18,11 @@
                 {{ post.title }}
             </a>
         </h3>
-        <p>
-            {{ post.content|truncatehtmlwords:8|safe }}
-        </p>
+        <div class="post-content">
+            <p>
+                {{ post.content|truncatehtmlwords:8|safe }}
+            </p>
+        </div>
         <p>
             <small>
                 {{ post.created_at|date:"j. n. Y"}}
