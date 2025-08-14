@@ -1,5 +1,6 @@
 from django import template
 from bs4 import BeautifulSoup, NavigableString
+import re
 
 register = template.Library()
 
@@ -42,3 +43,10 @@ def truncatehtmlwords(html, num_words=8):
         truncated_nodes.append(truncate_node(child))
 
     return ''.join(str(c) for c in truncated_nodes)
+
+@register.filter
+def first_image(html):
+    match = re.search(r'<img\s[^>]*>', html, re.IGNORECASE)
+    if match:
+        return match.group(0)
+    return None

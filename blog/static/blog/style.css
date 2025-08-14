@@ -3,3 +3,13 @@
     height: auto;
     display: block;
 }
+
+.post-content img {
+    max-width: 100%;
+    height: auto;
+}
+
+.post-content.first-image img {
+    width: 200px;
+    height: auto;
+}
