@@ -50,3 +50,7 @@ def first_image(html):
     if match:
         return match.group(0)
     return None
+
+@register.filter
+def remove_first_image(html):
+    return re.sub(r'<img[^>]*>', '', html, count=1, flags=re.IGNORECASE)

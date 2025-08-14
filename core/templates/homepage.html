@@ -24,10 +24,10 @@
     </div>
     {% endif %}
     {% endwith %}
-    {% endwith %}
     <div class="post-content">
-        <p>{{ post.content|truncatehtmlwords:8|safe }}</p>
+        <p>{{ full_content|remove_first_image|truncatehtmlwords:8|safe }}</p>
     </div>
+    {% endwith %}
     <p>
         <small>
             {{ post.created_at|date:"j. n. Y"}}
