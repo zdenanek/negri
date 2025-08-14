@@ -1,6 +1,28 @@
 from django.db import models
 from django.contrib.auth.models import User
 from django.utils.text import slugify
+import bleach
+
+ALLOWED_TAGS = [
+    'p', 'strong', 'em', 'u', 'a', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'blockquote', 'br', 'img'
+]
+
+ALLOWED_ATTRIBUTES = {
+    'a': ['href', 'title', 'target', 'rel'],
+    'img': ['src', 'alt']
+}
+
+ALLOWED_PROTOCOLS = ['http', 'https', 'mailto', 'data']
+
+def sanitize_html(html):
+    return bleach.clean(
+        html,
+        tags=ALLOWED_TAGS,
+        attributes=ALLOWED_ATTRIBUTES,
+        protocols=ALLOWED_PROTOCOLS,
+        strip=True
+    )
+
 
 class Post(models.Model):
     title = models.CharField(max_length=200, verbose_name="Nadpis")

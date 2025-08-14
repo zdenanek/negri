@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% load blog_extras %}
+
 {% block title %}Crnci - klub bajkerů{% endblock %}
 
 {% block content %}
@@ -17,7 +19,7 @@
             </a>
         </h3>
         <p>
-            {{ post.content|truncatewords:30 }}
+            {{ post.content|truncatehtmlwords:8|safe }}
         </p>
         <p>
             <small>

@@ -2,7 +2,7 @@
 {% block content %}
 <h1>{{ post.title }}</h1>
 <p>{{ post.created_at|date:"d.m.Y H:i" }} – {{ post.author }}</p>
-<div>{{ post.content|linebreaks }}</div>
+<div>{{ post.content|safe }}</div>
 
 {% if user == post.author or user.is_superuser %}
     <a href="{% url 'post-update' slug=post.slug %}">Upravit</a> |

@@ -1,9 +1,119 @@
 {% extends "base.html" %}
+
 {% block content %}
+<!-- Quill CSS -->
+<link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+<!-- Quill JS -->
+<script src="https://cdn.quilljs.com/1.3.7/quill.js"></script>
+
 <h1>{% if object %}Upravit článek{% else %}Nový článek{% endif %}</h1>
-<form method="post">
+
+<form method="POST" enctype="multipart/form-data">
     {% csrf_token %}
-    {{ form.as_p }}
+    
+    <div class="form-group">
+        {{ form.title.label_tag }}
+        {{ form.title }}
+    </div>
+
+    <div class="form-group">
+        {{ form.published.label_tag }}
+        {{ form.published }}
+    </div>
+
+    <!-- Editor -->
+    <div id="quill-editor" style="height: 300px; margin-bottom: 1em;"></div>
+
+    <!-- Skrytý input pro obsah -->
+    <input type="hidden" name="content" id="id_content">
+
     <button type="submit" class="btn btn-primary">Uložit</button>
 </form>
+
+<script>
+var quill = new Quill('#quill-editor', {
+    theme: 'snow',
+    modules: {
+        toolbar: [
+            [{ header: [1, 2, false] }],
+            ['bold', 'italic', 'underline'],
+            ['link', 'image'],
+            [{ list: 'ordered' }, { list: 'bullet' }]
+        ]
+    }
+});
+
+// Předvyplnění obsahu při editaci
+var existingContent = `{% if form.content.value %}{{ form.content.value|escapejs }}{% endif %}`;
+if (existingContent) {
+    quill.clipboard.dangerouslyPasteHTML(existingContent);
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+const csrftoken = getCookie('csrftoken');
+
+function uploadImage(file) {
+    let formData = new FormData();
+    formData.append('image', file);
+
+    fetch("{% url 'quill_image_upload' %}", {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': csrftoken
+        }
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            let range = quill.getSelection();
+            quill.insertEmbed(range.index, 'image', result.url);
+            const [leaf, offset] = quill.getLeaf(range.index);
+            if (leaf && leaf.domNode && leaf.domNode.tagName == 'IMG') {
+                leaf.domNode.style.maxWidth = "100%";
+                leaf.domNode.style.height = "auto";
+                leaf.domNode.style.display = "block";
+            }
+        } else {
+            alert("Upload obrázku selhal.");
+        }
+    })
+    .catch(error => {
+        console.error(error);
+        alert("Chyba při nahrávání obrázku.");
+    });
+}
+
+
+// Připojení handleru pro tlačítko obrázku
+quill.getModule('toolbar').addHandler('image', () => {
+    const fileInput = document.createElement('input');
+    fileInput.setAttribute('type', 'file');
+    fileInput.setAttribute('accept', 'image/*');
+    fileInput.click();
+    fileInput.onchange = () => {
+        const file = fileInput.files[0];
+        if (file) uploadImage(file);
+    };
+});
+
+// Při odeslání formuláře přenes obsah Quill do skrytého inputu
+document.querySelector('form').onsubmit = function() {
+    document.querySelector('#id_content').value = quill.root.innerHTML;
+};
+</script>
 {% endblock %}

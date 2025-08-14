@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load blog_extras %}
 {% block content %}
 <h1>Blog</h1>
 {% for post in posts %}
     <h2><a href="{% url 'post-detail' slug=post.slug %}">{{ post.title }}</a></h2>
     <p>{{ post.created_at|date:"d.m.Y H:i" }} - {{ post.author }}</p>
-    <p>{{ post.content|truncatewords:20 }}</p>
+    <p>{{ post.content|truncatehtmlwords:10|safe }}</p>
 {% empty %}
     <p>Zatím žádné články</p>
 {% endfor %}
