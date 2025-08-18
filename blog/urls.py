@@ -10,4 +10,5 @@ urlpatterns = [
     path('<slug:slug>/delete/', PostDeleteView.as_view(), name='post-delete'),
     path('<slug:slug>/', PostDetailView.as_view(), name='post-detail'),
     path('post/add/', PostCreateView.as_view(), name='post-add'),
+    path('post/<slug:slug>/add-comment/', views.add_comment, name='add_comment'),
 ]

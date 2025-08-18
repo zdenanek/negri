@@ -1,0 +1,11 @@
+<h2>Komentáře</h2>
+
+{% for comment in comments %}
+  <div style="margin-bottom: 1em;">
+      <strong>{{ comment.author }}</strong>
+      ({{ comment.created_at|date:"d.m.Y H:i" }})
+      <div>{{ comment.content|safe }}</div>
+  </div>
+{% empty %}
+  <p>Zatím žádné komentáře.</p>
+{% endfor %}
