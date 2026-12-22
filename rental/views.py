@@ -1,5 +1,3 @@
-from pyexpat.errors import messages
-
 from django.apps import apps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -11,6 +9,13 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 
 from .forms import BikeForm, OwnerUpdateForm, PartForm, EquipmentForm
 from .models import Bike, Part, Equipment
+
+
+class OwnerRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Pustí dál jen vlastníka položky nebo superuživatele."""
+
+    def test_func(self):
+        return self.request.user == self.get_object().owner or self.request.user.is_superuser
 
 
 class BikeListView(ListView):
@@ -59,21 +64,17 @@ class BikeCreateView(LoginRequiredMixin, CreateView):
         return super().form_valid(form)
 
 
-class BikeUpdateView(LoginRequiredMixin, UpdateView):
+class BikeUpdateView(OwnerRequiredMixin, UpdateView):
     model = Bike
     form_class = BikeForm
     template_name = "rental/bike_form.html"
     success_url = "/rental/bike-list/"
 
 
-class BikeDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+class BikeDeleteView(OwnerRequiredMixin, DeleteView):
     model = Bike
     template_name = 'rental/bike_confirm_delete.html'
     success_url = reverse_lazy('bike-list')
-
-    def test_func(self):
-        bike = self.get_object()
-        return self.request.user == bike.owner or self.request.user.is_superuser
 
 
 # @login_required
@@ -142,21 +143,17 @@ class PartCreateView(LoginRequiredMixin, CreateView):
         return super().form_valid(form)
 
 
-class PartUpdateView(LoginRequiredMixin, UpdateView):
+class PartUpdateView(OwnerRequiredMixin, UpdateView):
     model = Part
     form_class = PartForm
     template_name = "rental/part_form.html"
     success_url = "/rental/part-list/"
 
 
-class PartDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+class PartDeleteView(OwnerRequiredMixin, DeleteView):
     model = Part
     template_name = 'rental/part_confirm_delete.html'
     success_url = reverse_lazy('part-list')
-
-    def test_func(self):
-        part = self.get_object()
-        return self.request.user == part.owner or self.request.user.is_superuser
 
 
 class EquipmentListView(ListView):
@@ -179,21 +176,17 @@ class EquipmentCreateView(LoginRequiredMixin, CreateView):
         return super().form_valid(form)
 
 
-class EquipmentUpdateView(LoginRequiredMixin, UpdateView):
+class EquipmentUpdateView(OwnerRequiredMixin, UpdateView):
     model = Equipment
     form_class = EquipmentForm
     template_name = "rental/equipment_form.html"
     success_url = "/rental/equipment-list/"
 
 
-class EquipmentDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
+class EquipmentDeleteView(OwnerRequiredMixin, DeleteView):
     model = Equipment
     template_name = 'rental/equipment_confirm_delete.html'
     success_url = reverse_lazy('equipment-list')
-
-    def test_func(self):
-        equipment = self.get_object()
-        return self.request.user == equipment.owner or self.request.user.is_superuser
 
 
 

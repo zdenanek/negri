@@ -1,42 +1,12 @@
 {% extends "base.html" %}
 
-{% load blog_extras %}
-
-{% block title %}Crnci - klub bajkerů{% endblock %}
-
 {% block content %}
 <h1>Tož vitaj na webovkách Crnců!</h1>
 <p>Na tvojem rozcestníku pro sdílení bajků, dílů a vercajku.</p>
-<hr>
-<h2>Kronika</h2>
-{% for post in posts %}
-<article>
-    <h3>
-        <a href="{% url 'post-detail' post.slug %}">
-            {{ post.title }}
-        </a>
-    </h3>
-    {% with post.content|safe as full_content %}
-    {% with full_content|first_image as img %}
-    {% if img %}
-    <div class="post-content first-image">
-        {{ img|safe }}
-    </div>
-    {% endif %}
-    {% endwith %}
-    <div class="post-content">
-        <p>{{ full_content|remove_first_image|truncatehtmlwords:8|safe }}</p>
-    </div>
-    {% endwith %}
-    <p>
-        <small>
-            {{ post.created_at|date:"j. n. Y"}}
-        </small>
-    </p>
-</article>
-{% empty %}
-    <p>
-        Zatím tu nejsou žádné příspěvky
-    </p>
-{% endfor %}
+<p>
+    <a class="btn btn-danger" href="{% url 'bike-list' %}">Bajky</a>
+    <a class="btn btn-danger" href="{% url 'part-list' %}">Díly</a>
+    <a class="btn btn-danger" href="{% url 'equipment-list' %}">Vybavení</a>
+</p>
+<p>Články a reporty z výjezdů najdeš na <a href="https://www.negri.cz/">negri.cz</a>.</p>
 {% endblock %}

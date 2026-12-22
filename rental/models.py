@@ -13,6 +13,10 @@ class OwnedItem(models.Model):
     description = models.TextField(blank=True)
     temporary_owner = models.ForeignKey(User, related_name='borrowed_items', null=True, blank=True, on_delete=models.SET_NULL)
 
+    @property
+    def display_name(self):
+        return self.name
+
     def borrow(self, user):
         if self.temporary_owner is None and user != self.owner:
             self.temporary_owner = user
@@ -51,6 +55,11 @@ class Bike(OwnedItem):
     temporary_owner = models.ForeignKey(
         User, related_name="+", null=True, blank=True, on_delete=models.SET_NULL
     )
+
+    @property
+    def display_name(self):
+        # Formulář u kola pole name nevyplňuje, jen značku a model
+        return f"{self.brand} {self.model}".strip() or self.name
 
     def __str__(self):
         return f"{self.brand} {self.model}, vlastník: {self.owner}"
