@@ -43,7 +43,7 @@ def login_view(request):
                 return redirect(next_url)
             return redirect(settings.LOGIN_REDIRECT_URL)
         else:
-            messages.error(request, "Tos zadal nějak blbě, kámo, buď username, nebo heslo.")
+            messages.error(request, "Tos zadal nějak blbě, kámo, buď jméno, nebo heslo.")
     return render(request, 'authentication/login.html')
 
 def logout_view(request):

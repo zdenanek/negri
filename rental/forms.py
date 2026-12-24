@@ -26,7 +26,7 @@ class EquipmentForm(forms.ModelForm):
 #         fields = ['owner']
 
 class OwnerUpdateForm(forms.Form):
-    new_owner = forms.ModelChoiceField(queryset=User.objects.all(), required=True)
+    new_owner = forms.ModelChoiceField(label="Nový majitel", queryset=User.objects.all(), required=True)
 
     def __init__(self, *args, **kwargs):
         self.instance = kwargs.pop('instance', None)

@@ -3,15 +3,15 @@ from django.contrib.auth.models import User
 
 
 class UserProfile(models.Model):
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
-    profile_picture = models.ImageField(upload_to='profiles/', blank=True, null=True)
+    user = models.OneToOneField(User, verbose_name="uživatel", on_delete=models.CASCADE)
+    profile_picture = models.ImageField("profilová fotka", upload_to='profiles/', blank=True, null=True)
 
 
 class OwnedItem(models.Model):
-    name = models.CharField(max_length=128)
-    owner = models.ForeignKey(User, on_delete=models.CASCADE, default=3)
-    description = models.TextField(blank=True)
-    temporary_owner = models.ForeignKey(User, related_name='borrowed_items', null=True, blank=True, on_delete=models.SET_NULL)
+    name = models.CharField("název", max_length=128)
+    owner = models.ForeignKey(User, verbose_name="majitel", on_delete=models.CASCADE, default=3)
+    description = models.TextField("popis", blank=True)
+    temporary_owner = models.ForeignKey(User, verbose_name="půjčeno komu", related_name='borrowed_items', null=True, blank=True, on_delete=models.SET_NULL)
 
     @property
     def display_name(self):
@@ -37,23 +37,23 @@ class OwnedItem(models.Model):
 
 class Bike(OwnedItem):
     BIKE_TYPE_CHOICES = (
-        ("MTBF", "Mountain Bike Full Suspension"),
-        ("MTBH", "Mountain Bike Hard Tail"),
-        ("MTBE", "Mountain E-Bike"),
-        ("GRVL", "Gravel Bike"),
-        ("ROAD", "Road Bike"),
-        ("OTHR", "Other Bike"),
+        ("MTBF", "Celopérák"),
+        ("MTBH", "Hardtail"),
+        ("MTBE", "Horské elektrokolo"),
+        ("GRVL", "Gravel"),
+        ("ROAD", "Silnička"),
+        ("OTHR", "Jiné kolo"),
     )
 
-    brand = models.CharField(max_length=64, blank=True)
-    model = models.CharField(max_length=64, blank=True)
-    year = models.IntegerField(default=2010)
-    color = models.CharField(max_length=64, blank=True)
-    type = models.CharField(max_length=4, choices=BIKE_TYPE_CHOICES, default="MTBF")
-    image = models.ImageField(upload_to="bikes/", blank=True, null=True)
-    available = models.BooleanField(default=True)
+    brand = models.CharField("značka", max_length=64, blank=True)
+    model = models.CharField("model", max_length=64, blank=True)
+    year = models.IntegerField("ročník", default=2010)
+    color = models.CharField("barva", max_length=64, blank=True)
+    type = models.CharField("typ", max_length=4, choices=BIKE_TYPE_CHOICES, default="MTBF")
+    image = models.ImageField("fotka", upload_to="bikes/", blank=True, null=True)
+    available = models.BooleanField("k mání", default=True)
     temporary_owner = models.ForeignKey(
-        User, related_name="+", null=True, blank=True, on_delete=models.SET_NULL
+        User, verbose_name="půjčeno komu", related_name="+", null=True, blank=True, on_delete=models.SET_NULL
     )
 
     @property
@@ -61,24 +61,42 @@ class Bike(OwnedItem):
         # Formulář u kola pole name nevyplňuje, jen značku a model
         return f"{self.brand} {self.model}".strip() or self.name
 
+    class Meta:
+        verbose_name = "bajk"
+        verbose_name_plural = "bajky"
+
     def __str__(self):
         return f"{self.brand} {self.model}, vlastník: {self.owner}"
 
 
 class Part(OwnedItem):
-    name = models.CharField(max_length=64)
-    size = models.CharField(max_length=16, blank=True)
-    material = models.CharField(max_length=32)
-    color = models.CharField(max_length=64, blank=True)
-    image = models.ImageField(upload_to='parts/', blank=True, null=True)
-    available = models.BooleanField(default=True)
-    temporary_owner = models.ForeignKey(User, related_name='+', null=True, blank=True, on_delete=models.SET_NULL)
+    name = models.CharField("název", max_length=64)
+    size = models.CharField("rozměr", max_length=16, blank=True)
+    material = models.CharField("materiál", max_length=32)
+    color = models.CharField("barva", max_length=64, blank=True)
+    image = models.ImageField("fotka", upload_to='parts/', blank=True, null=True)
+    available = models.BooleanField("k mání", default=True)
+    temporary_owner = models.ForeignKey(User, verbose_name="půjčeno komu", related_name='+', null=True, blank=True, on_delete=models.SET_NULL)
+    class Meta:
+        verbose_name = "díl"
+        verbose_name_plural = "díly"
+
+    def __str__(self):
+        return self.name
+
 
 class Equipment(OwnedItem):
-    name = models.CharField(max_length=64)
-    size = models.CharField(max_length=16, blank=True)
-    material = models.CharField(max_length=32, blank=True)
-    color = models.CharField(max_length=64, blank=True)
-    available = models.BooleanField(default=True)
-    image = models.ImageField(upload_to='equipment/', blank=True, null=True)
-    temporary_owner = models.ForeignKey(User, related_name='+', null=True, blank=True, on_delete=models.SET_NULL)
+    name = models.CharField("název", max_length=64)
+    size = models.CharField("rozměr", max_length=16, blank=True)
+    material = models.CharField("materiál", max_length=32, blank=True)
+    color = models.CharField("barva", max_length=64, blank=True)
+    available = models.BooleanField("k mání", default=True)
+    image = models.ImageField("fotka", upload_to='equipment/', blank=True, null=True)
+    temporary_owner = models.ForeignKey(User, verbose_name="půjčeno komu", related_name='+', null=True, blank=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        verbose_name = "vybavení"
+        verbose_name_plural = "vybavení"
+
+    def __str__(self):
+        return self.name

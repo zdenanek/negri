@@ -106,7 +106,7 @@ def update_owner(request, model_type, item_id):
         form = OwnerUpdateForm(request.POST, instance=item)
         if form.is_valid():
             form.save()
-            messages.success(request, f"Vlastnictví {model_type} úspěšně změněno.")
+            messages.success(request, f"Majitel položky {item.display_name} změněn.")
 
             if model_type == 'bike':
                 redirect_url = reverse('bike-list')

@@ -43,3 +43,10 @@ class InvitationTests(TestCase):
         data = {"username": "tom", "password": "x"}
         self.assertRedirects(self.client.post("/auth/login/?next=https://evil.example/", data), "/")
         self.assertRedirects(self.client.post("/auth/login/?next=/rental/bike/add/", data), "/rental/bike/add/")
+
+    def test_registration_form_is_czech(self):
+        response = self.client.get(Invitation.objects.create(note="Tom").get_absolute_url())
+        self.assertContains(response, "Uživatelské jméno")
+        self.assertContains(response, "Potvrzení hesla")
+        self.assertNotContains(response, "Username")
+        self.assertNotContains(response, "Password")

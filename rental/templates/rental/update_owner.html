@@ -1,8 +1,10 @@
 {% extends 'base.html' %}
 
+{% block title %}Změnit majitele{% endblock %}
+
 {% block content %}
 <div class="container mt-4">
-    <h2>Změnit majitele {{ model_type|title }}: {{ item.name }}</h2>
+    <h2>Změnit majitele – {{ item.display_name }}</h2>
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
