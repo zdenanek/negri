@@ -3,8 +3,8 @@
 {% block title %}Přidat/Upravit vybavení{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>{% if form.instance.pk %}Upravit vybavení{% else %}Přidat vybavení{% endif %}</h2>
+<div>
+    <h1>{% if form.instance.pk %}Upravit vybavení{% else %}Přidat vybavení{% endif %}</h1>
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {{ form.as_p }}

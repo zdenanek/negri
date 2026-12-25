@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="row g-4">
+    {% for item in items %}
+    <div class="col-md-6 col-lg-4">
+        <article class="card h-100">
+            {% if item.image %}
+                <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.display_name }}">
+            {% else %}
+                <img src="{% static placeholder %}" class="card-img-top card-img-placeholder" alt="">
+            {% endif %}
+            <div class="card-body">
+                <h2 class="card-title mt-0">{{ item.display_name }}</h2>
+                <dl>
+                    {% for label, value in item.specs %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}
+                    {% include "rental/_loan_state.html" %}
+                </dl>
+                <div class="card-actions">
+                    {% if user.is_authenticated and item.available and item.owner != user %}
+                        <a href="{% url 'loan-request' kind item.pk %}" class="btn btn-danger">Chci půjčit</a>
+                    {% endif %}
+                    {% if user.is_authenticated and item.owner == user or user.is_superuser %}
+                        <a href="{% url kind|add:'-update' item.pk %}" class="btn btn-outline-light btn-sm">Upravit</a>
+                        <a href="{% url 'update-owner' kind item.pk %}" class="btn btn-outline-light btn-sm">Změnit majitele</a>
+                        <a href="{% url kind|add:'-delete' item.pk %}" class="btn btn-outline-danger btn-sm">Smazat</a>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+    </div>
+    {% empty %}
+    <p>Zatím tu nic není.</p>
+    {% endfor %}
+</div>
+{% endblock %}

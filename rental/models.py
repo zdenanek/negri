@@ -24,6 +24,12 @@ class OwnedItem(models.Model):
         return self.name
 
     @property
+    def specs(self):
+        """Vyplněné údaje na kartu jako dvojice (popisek, hodnota)."""
+        labels = (("Rozměr", "size"), ("Materiál", "material"), ("Barva", "color"))
+        return [(label, getattr(self, name)) for label, name in labels if getattr(self, name)]
+
+    @property
     def current_loan(self):
         """Výpůjčka, která právě běží (i když už měla být vrácená)."""
         return next((loan for loan in self.loans.all() if loan.is_running), None)
@@ -64,6 +70,11 @@ class Bike(OwnedItem):
     def display_name(self):
         # Formulář u kola pole name nevyplňuje, jen značku a model
         return f"{self.brand} {self.model}".strip() or self.name
+
+    @property
+    def specs(self):
+        specs = [("Ročník", self.year), ("Typ", self.get_type_display()), ("Barva", self.color)]
+        return [(label, value) for label, value in specs if value]
 
     class Meta:
         verbose_name = "bajk"

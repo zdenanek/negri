@@ -30,10 +30,16 @@ class OwnerRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
         return self.request.user == self.get_object().owner or self.request.user.is_superuser
 
 
-class BikeListView(ListView):
+class ItemListView(ListView):
+    """Společný seznam pro bajky, díly i vybavení, liší se jen texty a obrázkem."""
+
+    template_name = "rental/item_list.html"
+    context_object_name = "items"
+
+
+class BikeListView(ItemListView):
     queryset = Bike.objects.select_related("owner").prefetch_related("loans")
-    template_name = "rental/bike_list.html"
-    context_object_name = "bikes"
+    extra_context = {"kind": "bike", "title": "Bajky", "placeholder": "rental/images/bicycle-pictogram.svg"}
 
 class BikeDetailView(DetailView):
     model = Bike
@@ -134,10 +140,9 @@ def update_owner(request, model_type, item_id):
 
     return render(request, "rental/update_owner.html", {"form": form, "item": item, "model_type": model_type})
 
-class PartListView(ListView):
+class PartListView(ItemListView):
     queryset = Part.objects.select_related("owner").prefetch_related("loans")
-    template_name = "rental/part_list.html"
-    context_object_name = "parts"
+    extra_context = {"kind": "part", "title": "Díly", "placeholder": "rental/images/Cycling-Icons-Set.svg"}
 
 class PartDetailView(DetailView):
     model = Part
@@ -167,10 +172,9 @@ class PartDeleteView(OwnerRequiredMixin, DeleteView):
     success_url = reverse_lazy('part-list')
 
 
-class EquipmentListView(ListView):
+class EquipmentListView(ItemListView):
     queryset = Equipment.objects.select_related("owner").prefetch_related("loans")
-    template_name = "rental/equipment_list.html"
-    context_object_name = "equipment"
+    extra_context = {"kind": "equipment", "title": "Vybavení", "placeholder": "rental/images/tools-silhouette-000000-original.svg"}
 
 class EquipmentDetailView(DetailView):
     model = Equipment
