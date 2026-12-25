@@ -1,10 +1,12 @@
 from django.db import models
 from django.contrib.auth.models import User
 
+from .photos import CleanImageField
+
 
 class UserProfile(models.Model):
     user = models.OneToOneField(User, verbose_name="uživatel", on_delete=models.CASCADE)
-    profile_picture = models.ImageField("profilová fotka", upload_to='profiles/', blank=True, null=True)
+    profile_picture = CleanImageField("profilová fotka", upload_to='profiles/', blank=True, null=True)
 
 
 class OwnedItem(models.Model):
@@ -50,7 +52,7 @@ class Bike(OwnedItem):
     year = models.IntegerField("ročník", default=2010)
     color = models.CharField("barva", max_length=64, blank=True)
     type = models.CharField("typ", max_length=4, choices=BIKE_TYPE_CHOICES, default="MTBF")
-    image = models.ImageField("fotka", upload_to="bikes/", blank=True, null=True)
+    image = CleanImageField("fotka", upload_to="bikes/", blank=True, null=True)
     available = models.BooleanField("k mání", default=True)
     temporary_owner = models.ForeignKey(
         User, verbose_name="půjčeno komu", related_name="+", null=True, blank=True, on_delete=models.SET_NULL
@@ -74,7 +76,7 @@ class Part(OwnedItem):
     size = models.CharField("rozměr", max_length=16, blank=True)
     material = models.CharField("materiál", max_length=32)
     color = models.CharField("barva", max_length=64, blank=True)
-    image = models.ImageField("fotka", upload_to='parts/', blank=True, null=True)
+    image = CleanImageField("fotka", upload_to='parts/', blank=True, null=True)
     available = models.BooleanField("k mání", default=True)
     temporary_owner = models.ForeignKey(User, verbose_name="půjčeno komu", related_name='+', null=True, blank=True, on_delete=models.SET_NULL)
     class Meta:
@@ -91,7 +93,7 @@ class Equipment(OwnedItem):
     material = models.CharField("materiál", max_length=32, blank=True)
     color = models.CharField("barva", max_length=64, blank=True)
     available = models.BooleanField("k mání", default=True)
-    image = models.ImageField("fotka", upload_to='equipment/', blank=True, null=True)
+    image = CleanImageField("fotka", upload_to='equipment/', blank=True, null=True)
     temporary_owner = models.ForeignKey(User, verbose_name="půjčeno komu", related_name='+', null=True, blank=True, on_delete=models.SET_NULL)
 
     class Meta:
