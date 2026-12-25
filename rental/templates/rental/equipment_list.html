@@ -31,9 +31,8 @@
                         <strong>Rozměr:</strong> {{ equip.size }}<br>
                         <strong>Materiál:</strong> {{ equip.material }}<br>
                         <strong>Barva:</strong> {{ equip.color }}<br>
-                        <strong>K mání:</strong> {{ equip.available|yesno:"Ano,Ne" }}<br>
                     </p>
-                    {% if user.is_authenticated %}<p class="card-text">Vlastník: {{ equip.owner }}</p>{% endif %}
+                    {% include "rental/_loan_state.html" with item=equip kind="equipment" %}
                 </div>
             </div>
         </div>

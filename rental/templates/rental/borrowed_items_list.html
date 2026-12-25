@@ -4,18 +4,18 @@
 
 {% block content %}
 <h2>Vypůjčený věci</h2>
-{% if borrowed_items %}
+{% if loans %}
     <ul>
-        {% for item in borrowed_items %}
+        {% for loan in loans %}
             <li>
-                <strong>{{ item.display_name }}</strong>
+                <strong>{{ loan.item.display_name }}</strong> do {{ loan.end|date:"j. n. Y" }}
                 {% if user.is_authenticated %}
-                    (Majitel: {{ item.owner }}) - Aktuálně má: {{ item.temporary_owner }}
+                    (Majitel: {{ loan.item.owner }}) - Aktuálně má: {{ loan.borrower }}
                 {% endif %}
             </li>
         {% endfor %}
     </ul>
 {% else %}
-    <p>Všechno je k mání, nikdo si nic nepučil.</p>
+    <p>Všechno je doma, nikdo si nic nepučil.</p>
 {% endif %}
 {% endblock %}

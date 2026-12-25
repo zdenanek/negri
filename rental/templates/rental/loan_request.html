@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Půjčit: {{ item.display_name }}{% endblock %}
+
+{% block content %}
+<h2>Chci půjčit: {{ item.display_name }}</h2>
+<p>Majitel: {{ item.owner }}</p>
+{% with current=item.current_loan upcoming=item.upcoming_loans %}
+{% if current or upcoming %}
+    <p>Obsazené termíny:</p>
+    <ul>
+        {% if current %}<li>teď, vrátit se má {{ current.end|date:"j. n. Y" }}</li>{% endif %}
+        {% for loan in upcoming %}<li>{{ loan.start|date:"j. n. Y" }} až {{ loan.end|date:"j. n. Y" }}</li>{% endfor %}
+    </ul>
+{% endif %}
+{% endwith %}
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-danger">Poslat žádost</button>
+    <a href="{% url list_url %}" class="btn btn-secondary">Zpět</a>
+</form>
+{% endblock %}

@@ -43,6 +43,9 @@
                 <!-- User Profile/Authentication Links -->
                 <ul class="navbar-nav ms-auto">
                     {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'loans' %}">Moje půjčování{% if waiting_loans_count %} <span class="badge bg-warning text-dark">{{ waiting_loans_count }}</span>{% endif %}</a>
+                        </li>
                         <!-- Add links for adding and managing bikes only for authenticated users -->
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="addItemDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">

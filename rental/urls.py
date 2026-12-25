@@ -17,6 +17,9 @@ urlpatterns = [
     path('equipment/update/<int:pk>/', EquipmentUpdateView.as_view(), name='equipment-update'),
     path('equipment/delete/<int:pk>/', EquipmentDeleteView.as_view(), name='equipment-delete'),
     path('<str:model_type>/<int:item_id>/update-owner/', update_owner, name='update-owner'),
+    path('<str:model_type>/<int:item_id>/borrow/', views.loan_request, name='loan-request'),
+    path('loans/', views.loans, name='loans'),
+    path('loans/<int:pk>/<str:action>/', views.loan_action, name='loan-action'),
     path('borrowed-items/', views.BorrowedItemsListView.as_view(), name='borrowed-items-list'),
     path('calendar/', views.calendar_view, name='calendar'),
 ]
