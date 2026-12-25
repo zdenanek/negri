@@ -66,6 +66,7 @@
                                 {{ user.username }}
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                                <li><a class="dropdown-item" href="{% url 'password-change' %}">Změnit heslo</a></li>
                                 <li><a class="dropdown-item" href="{% url 'logout' %}">Odhlásit se</a></li>
                             </ul>
                         </li>

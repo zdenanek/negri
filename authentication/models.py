@@ -44,3 +44,20 @@ class Invitation(models.Model):
 
     def get_absolute_url(self):
         return reverse("register", args=[self.token])
+
+
+class PasswordChangeRequired(models.Model):
+    """Uživatel má heslo od správce a musí si nastavit vlastní."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, verbose_name="uživatel", related_name="password_change_required",
+        on_delete=models.CASCADE,
+    )
+    created_at = models.DateTimeField("vytvořeno", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "vynucená změna hesla"
+        verbose_name_plural = "vynucené změny hesla"
+
+    def __str__(self):
+        return str(self.user)
