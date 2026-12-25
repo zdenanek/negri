@@ -11,6 +11,7 @@ from django.views.decorators.http import require_POST
 # from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
+from .club_calendar import CalendarUnavailable, upcoming_events
 from .forms import BikeForm, EquipmentForm, LoanRequestForm, OwnerUpdateForm, PartForm
 from .models import Bike, Equipment, Loan, Part
 
@@ -204,9 +205,14 @@ class EquipmentDeleteView(OwnerRequiredMixin, DeleteView):
     success_url = reverse_lazy('equipment-list')
 
 
-
+@login_required
 def calendar_view(request):
-    return render(request, 'calendar.html')
+    try:
+        events, failed = upcoming_events(), False
+    except CalendarUnavailable:
+        events, failed = [], True
+    return render(request, 'calendar.html', {'events': events, 'failed': failed})
+
 
 class BorrowedItemsListView(ListView):
     template_name = "rental/borrowed_items_list.html"
