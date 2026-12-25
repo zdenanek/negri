@@ -1,20 +1,32 @@
+from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.forms import UserCreationForm
-from django.shortcuts import render, redirect
-from django.contrib.auth import logout, login, authenticate
+from django.db import transaction
+from django.shortcuts import redirect, render
+from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
+
+from .models import Invitation
 
 
-def register_view(request):
-    if request.method == 'POST':
-        form = UserCreationForm(request.POST)
-        if form.is_valid():
-            form.save()
-            username = form.cleaned_data.get('username')
-            messages.success(request, f'Account created for {username}!')
-            return redirect('login')  # Redirect to the login page after registration
-    else:
-        form = UserCreationForm()
-    return render(request, 'register.html', {'form': form})
+@transaction.atomic
+def register_view(request, token):
+    # select_for_update: jednu pozvánku nesmí použít dva lidi najednou
+    invitation = Invitation.objects.select_for_update().filter(token=token).first()
+    if invitation is None or not invitation.is_valid:
+        return render(request, 'authentication/invitation_invalid.html', status=404)
+
+    form = UserCreationForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        user = form.save()
+        invitation.used_by = user
+        invitation.used_at = timezone.now()
+        invitation.save()
+        login(request, user)
+        messages.success(request, f'Vítej mezi Crnci, {user.username}!')
+        return redirect('home')
+    return render(request, 'authentication/register.html', {'form': form})
 
 
 def login_view(request):
@@ -24,9 +36,14 @@ def login_view(request):
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
-            return redirect('home')
+            next_url = request.GET.get('next', '')
+            if url_has_allowed_host_and_scheme(
+                next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+            ):
+                return redirect(next_url)
+            return redirect(settings.LOGIN_REDIRECT_URL)
         else:
-            messages.error(request, "Tos zadal nějak blbě, kámo, buď username, nebo heslo.")
+            messages.error(request, "Tos zadal nějak blbě, kámo, buď jméno, nebo heslo.")
     return render(request, 'authentication/login.html')
 
 def logout_view(request):

@@ -33,7 +33,7 @@
                         <strong>Barva:</strong> {{ bike.color }}<br>
                         <strong>K mání:</strong> {{ bike.available|yesno:"Ano,Ne" }}<br>
                     </p>
-                    <p class="card-text">Vlastník: {{ bike.owner }}</p>
+                    {% if user.is_authenticated %}<p class="card-text">Vlastník: {{ bike.owner }}</p>{% endif %}
                 </div>
             </div>
         </div>

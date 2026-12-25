@@ -15,7 +15,7 @@
     <nav class="navbar navbar-expand-lg navbar-custom">
         <div class="container-fluid">
             <a class="navbar-brand" href="{% url 'home' %}">Crnci Bike Club</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Zobrazit menu">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarContent">
@@ -36,10 +36,7 @@
                         <a class="nav-link" href="{% url 'calendar' %}">Kalendář</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'post-list' %}">Kronika</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'forum-post-list' %}">Fórum</a>
+                        <a class="nav-link" href="https://www.negri.cz/">Blog</a>
                     </li>
                 </ul>
 
@@ -55,7 +52,6 @@
                                 <a class="dropdown-item" href="{% url 'bike-add' %}">Přidej bajk</a>
                                 <a class="dropdown-item" href="{% url 'part-add' %}">Přidej díl</a>
                                 <a class="dropdown-item" href="{% url 'equipment-add' %}">Přidej vybavení</a>
-                                <a class="dropdown-item" href="{% url 'post-add' %}">Přidej příspěvek</a>
                             </div>
                         </li>
                         <!-- Dropdown for user profile and logout -->
@@ -65,15 +61,12 @@
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item" href="{% url 'logout' %}">Logout</a></li>
+                                <li><a class="dropdown-item" href="{% url 'logout' %}">Odhlásit se</a></li>
                             </ul>
                         </li>
                     {% else %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'login' %}">Login</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'register' %}">Register</a>
+                            <a class="nav-link" href="{% url 'login' %}">Přihlásit se</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -97,17 +90,17 @@
     <div class="container">
         <div class="row">
             <div class="col-md-6">
-                <h5>About Crnci Bike Club</h5>
-                <p>We are a community of biking enthusiasts sharing resources, equipment, and knowledge. Join us on our next adventure!</p>
+                <h5>O Crnci Bike Clubu</h5>
+                <p>Jsme parta bajkerů, která si půjčuje kola, díly a vybavení.</p>
             </div>
             <div class="col-md-6 text-md-end">
-                <a href="{% url 'contact' %}" class="text-white me-2">Contact Us</a>
-                <a href="{% url 'terms' %}" class="text-white me-2">Terms of Service</a>
-                <a href="{% url 'privacy' %}" class="text-white">Privacy Policy</a>
+                <a href="{% url 'contact' %}" class="text-white me-2">Kontakt</a>
+                <a href="{% url 'terms' %}" class="text-white me-2">Podmínky používání</a>
+                <a href="{% url 'privacy' %}" class="text-white">Ochrana soukromí</a>
             </div>
         </div>
         <div class="text-center mt-3">
-            &copy; {{ current_year }} Crnci Bike Club. All rights reserved.
+            &copy; {% now "Y" %} Crnci Bike Club. Všechna práva vyhrazena.
         </div>
     </div>
 </footer>

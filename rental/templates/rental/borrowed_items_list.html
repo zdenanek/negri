@@ -8,8 +8,10 @@
     <ul>
         {% for item in borrowed_items %}
             <li>
-                <strong>{{ item.name }}</strong> (Majitel: {{ item.owner }})
-                - Aktuálně má: {{ item.temporary_owner }}
+                <strong>{{ item.display_name }}</strong>
+                {% if user.is_authenticated %}
+                    (Majitel: {{ item.owner }}) - Aktuálně má: {{ item.temporary_owner }}
+                {% endif %}
             </li>
         {% endfor %}
     </ul>
