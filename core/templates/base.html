@@ -12,6 +12,9 @@
 </head>
 <body>
 <header class="site-header">
+    <a class="back-to-blog" href="https://www.negri.cz/">
+        <span class="container"><span class="arrow" aria-hidden="true">←</span> Zpět na hlavní stránku negri.cz</span>
+    </a>
     <nav class="navbar navbar-expand-lg">
         <div class="container">
             <a class="navbar-brand" href="{% url 'home' %}">Crnčí <span>blešák</span></a>
@@ -34,9 +37,6 @@
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'calendar' %}"{% if request.resolver_match.url_name == 'calendar' %} aria-current="page"{% endif %}>Kalendář</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="https://www.negri.cz/">Blog</a>
                     </li>
                 </ul>
 
