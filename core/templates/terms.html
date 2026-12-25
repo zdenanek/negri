@@ -1,6 +1,32 @@
 {% extends 'base.html' %}
 
+{% block title %}Podmínky používání{% endblock %}
+
 {% block content %}
 <h1>Podmínky používání</h1>
-<p>Text sem teprve doplníme.</p>
+<p>Tenhle web slouží partě kamarádů k tomu, aby věděli, kdo má jaké kolo, díl nebo vybavení a co se dá půjčit. Není to obchod ani firemní půjčovna.</p>
+
+<h2>Účet</h2>
+<ul>
+    <li>Účet si založíš jen přes pozvánku. Je pro tebe, neposílej ji dál.</li>
+    <li>Heslo si nech pro sebe.</li>
+    <li>Přidávej jen věci, které ti patří, a fotky, které smíš použít.</li>
+</ul>
+
+<h2>Půjčování</h2>
+<ul>
+    <li>Půjčuje se zadarmo, pokud se nedomluvíte jinak.</li>
+    <li>Na půjčení, předání a vrácení se vždycky domlouváš přímo s majitelem. Ten může půjčení odmítnout.</li>
+    <li>Majitel předem řekne o závadách, o kterých ví.</li>
+    <li>Než vyjedeš, zkontroluj si brzdy, kola a řízení. Jestli je kolo v pořádku a hodí se pro tebe, musíš posoudit i ty.</li>
+    <li>Půjčenou věc vrať včas a v takovém stavu, v jakém jsi ji dostal. Běžné opotřebení nevadí.</li>
+    <li>Když něco rozbiješ nebo ztratíš, hned to majiteli řekni a domluvte se na opravě nebo náhradě.</li>
+    <li>Půjčenou věc nepůjčuj dál bez souhlasu majitele.</li>
+</ul>
+
+<h2>Provoz webu</h2>
+<p>Web běží ve volném čase a zadarmo. Může mít výpadek a údaje v něm nemusí být vždycky aktuální. Půjčení je dohoda mezi majitelem a tím, kdo si půjčuje, správce webu do ní nevstupuje. Kdo pravidla porušuje, může o účet přijít.</p>
+
+<p>Něco není jasné? <a href="{% url 'contact' %}">Napiš</a>.</p>
+<p><small>Platí od 25. 12. 2026.</small></p>
 {% endblock %}

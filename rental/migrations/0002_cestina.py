@@ -89,7 +89,7 @@ class Migration(migrations.Migration):
             name="type",
             field=models.CharField(
                 choices=[
-                    ("MTBF", "Celopérák"),
+                    ("MTBF", "Celopéro"),
                     ("MTBH", "Hardtail"),
                     ("MTBE", "Horské elektrokolo"),
                     ("GRVL", "Gravel"),

@@ -37,7 +37,7 @@ class OwnedItem(models.Model):
 
 class Bike(OwnedItem):
     BIKE_TYPE_CHOICES = (
-        ("MTBF", "Celopérák"),
+        ("MTBF", "Celopéro"),
         ("MTBH", "Hardtail"),
         ("MTBE", "Horské elektrokolo"),
         ("GRVL", "Gravel"),
