@@ -3,6 +3,14 @@
 {% block title %}Moje půjčování{% endblock %}
 
 {% block content %}
+{% if new_loan %}
+<div class="alert alert-warning border border-3 border-warning p-4 text-center" role="alert">
+    <p class="fs-2 fw-bold mb-2">Ještě napiš majiteli!</p>
+    <p class="fs-5">Žádost o <strong>{{ new_loan.item.display_name }}</strong> je zapsaná, ale web <strong>nic neposílá</strong>. {{ new_loan.item.owner }} se o ní dozví, jen když se mu ozveš.</p>
+    {% include "rental/_whatsapp_button.html" with loan=new_loan size="btn-lg" %}
+</div>
+{% endif %}
+
 <h2>Moje půjčování</h2>
 
 <h4 class="mt-4">Čeká na tebe</h4>
@@ -47,7 +55,10 @@
         <span class="badge bg-secondary">{{ loan.get_status_display }}</span>
         {% if loan.is_overdue %}<span class="badge bg-danger">po termínu</span>{% endif %}
         {% if loan.can_be_cancelled %}
-            <div class="mt-2">{% include "rental/_loan_button.html" with action="cancel" label="Zrušit" style="btn-outline-danger" %}</div>
+            <div class="mt-2">
+                {% if loan.is_waiting %}{% include "rental/_whatsapp_button.html" with size="btn-sm" %}{% endif %}
+                {% include "rental/_loan_button.html" with action="cancel" label="Zrušit" style="btn-outline-danger" %}
+            </div>
         {% endif %}
     </div>
 {% empty %}

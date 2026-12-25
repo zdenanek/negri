@@ -1,0 +1,3 @@
+{% with name=loan.item.display_name from=loan.start|date:"j. n." to=loan.end|date:"j. n." %}
+<a href="https://wa.me/?text={% filter urlencode:'' %}Ahoj, chci si půjčit {{ name|safe }} od {{ from }} do {{ to }} Potvrď mi to prosím tady: {{ loans_url }}{% endfilter %}" target="_blank" rel="noopener" class="btn btn-success {{ size }}">Napsat přes WhatsApp</a>
+{% endwith %}

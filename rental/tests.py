@@ -147,8 +147,9 @@ class LoanTests(TestCase):
         )
 
     def test_whole_story(self):
-        self.assertRedirects(self.ask(self.tom, 0, 3), reverse("loans"))
+        response = self.ask(self.tom, 0, 3)
         loan = Loan.objects.get()
+        self.assertRedirects(response, f"{reverse('loans')}?nova={loan.pk}")
         self.assertEqual((loan.item, loan.borrower, loan.status), (self.bike, self.tom, "requested"))
         self.assertIsNone(self.bike.current_loan)
 
@@ -226,6 +227,19 @@ class LoanTests(TestCase):
         self.loan(1, 2, self.tom, "requested")
         self.client.force_login(self.eva)
         self.assertNotContains(self.client.get(reverse("loans")), "Giant Fathom")
+
+    def test_reminder_to_write_to_owner(self):
+        Bike.objects.update(model="Fathom & syn")
+        loan = self.loan(1, 2, self.tom, "requested")
+        url = f"{reverse('loans')}?nova={loan.pk}"
+        self.client.force_login(self.tom)
+        page = self.client.get(url)
+        self.assertContains(page, "Ještě napiš majiteli!")
+        self.assertContains(page, "Fathom%20%26%20syn%20od")
+        self.assertNotContains(self.client.get(reverse("loans")), "Ještě napiš majiteli!")
+        self.assertEqual(self.client.get(reverse("loans") + "?nova=x").status_code, 200)
+        self.client.force_login(self.eva)
+        self.assertNotContains(self.client.get(url), "Ještě napiš majiteli!")
 
     def test_unknown_kind(self):
         self.client.force_login(self.tom)
