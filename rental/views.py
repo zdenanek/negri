@@ -225,9 +225,8 @@ def loan_request(request, model_type, item_id):
 
     form = LoanRequestForm(request.POST or None, instance=Loan(item=item, borrower=request.user))
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, f"Žádost je zapsaná. Dej vědět majiteli ({item.owner}), web mu nic neposílá.")
-        return redirect("loans")
+        loan = form.save()
+        return redirect(f"{reverse('loans')}?nova={loan.pk}")
     return render(request, "rental/loan_request.html", {"form": form, "item": item, "list_url": list_url})
 
 
@@ -235,8 +234,16 @@ def loan_request(request, model_type, item_id):
 def loans(request):
     of_owner = Loan.objects.of_owner(request.user).with_items()
     mine = Loan.objects.filter(borrower=request.user).with_items()
+    # Hned po odeslání žádosti stránka výrazně připomene, ať se kamarád majiteli ozve
+    new_id = request.GET.get("nova", "")
+    new_loan = None
+    if new_id.isdecimal():
+        new_loan = mine.filter(pk=new_id, status=Loan.Status.REQUESTED).first()
+    loans_url = request.build_absolute_uri(reverse("loans"))
     closed = [Loan.Status.REJECTED, Loan.Status.CANCELLED, Loan.Status.RETURNED]
     return render(request, "rental/loans.html", {
+        "new_loan": new_loan,
+        "loans_url": loans_url,
         "waiting": of_owner.filter(status=Loan.Status.REQUESTED),
         "lent": of_owner.filter(status=Loan.Status.APPROVED),
         "mine": mine.exclude(status__in=closed),
