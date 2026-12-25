@@ -36,6 +36,27 @@ class RentalAccessTests(TestCase):
                 self.client.force_login(self.other)
                 self.assertContains(self.client.get(reverse(name)), "majitel_x")
 
+    def test_note_is_saved_and_shown_only_after_login(self):
+        forms = {
+            "bike": {"brand": "Giant", "model": "Fathom", "type": "MTBH", "year": 2021},
+            "part": {"name": "Sedlo", "material": "alu"},
+            "equipment": {"name": "Stojan"},
+        }
+        for kind, data in forms.items():
+            with self.subTest(kind):
+                item = getattr(self, kind)
+                self.client.force_login(self.owner)
+                url = reverse(f"{kind}-update", args=[item.pk])
+                self.assertContains(self.client.get(url), "Poznámka")
+                response = self.client.post(url, {**data, "description": "Tajná <b>\ndruhý řádek", "available": "on"})
+                self.assertEqual(response.status_code, 302)
+                self.assertContains(self.client.get(reverse(f"{kind}-list")), "Tajná &lt;b&gt;<br>druhý řádek")
+                self.client.force_login(self.other)
+                self.assertContains(self.client.get(reverse("loan-request", args=[kind, item.pk])), "druhý řádek")
+                self.client.logout()
+                self.assertNotContains(self.client.get(reverse(f"{kind}-list")), "Tajná")
+        self.assertNotContains(self.client.get(reverse("offer")), "Tajná")
+
     def test_borrower_hidden_and_bike_named(self):
         response = self.client.get(reverse("borrowed-items-list"))
         self.assertContains(response, "Giant Fathom")

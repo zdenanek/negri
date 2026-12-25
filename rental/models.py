@@ -16,7 +16,9 @@ class UserProfile(models.Model):
 class OwnedItem(models.Model):
     name = models.CharField("název", max_length=128)
     owner = models.ForeignKey(User, verbose_name="majitel", on_delete=models.CASCADE, default=3)
-    description = models.TextField("popis", blank=True)
+    description = models.TextField(
+        "poznámka", blank=True, help_text="Třeba co k tomu patří nebo na co si dát pozor. Uvidí ji jen přihlášení."
+    )
     loans = GenericRelation("rental.Loan")
 
     @property
