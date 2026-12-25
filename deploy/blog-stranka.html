@@ -1,13 +1,14 @@
 <!-- Vlož do stránky na Bloggeru v režimu Zobrazení HTML. Nabídka se načítá sama z blesak.negri.cz. -->
 <style>
   .blesak { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; margin: 24px 0; }
-  .blesak a { display: block; overflow: hidden; border: 1px solid rgba(128, 128, 128, .35); border-radius: 20px; background: rgba(128, 128, 128, .1); color: inherit; text-decoration: none; }
+  .blesak a { display: block; overflow: hidden; border: 1px solid rgba(128, 128, 128, .35); border-radius: 20px; background: rgba(128, 128, 128, .12) !important; color: inherit !important; text-decoration: none !important; }
   .blesak a:hover, .blesak a:focus-visible { border-color: #c93f45; }
-  .blesak .foto { display: block; width: 100%; height: 190px; margin: 0; object-fit: cover; background: rgba(128, 128, 128, .2); }
+  .blesak .foto { display: block; width: 100%; height: 190px; margin: 0; border-radius: 0 !important; object-fit: cover; background: rgba(128, 128, 128, .2); }
   .blesak .text { display: block; padding: 16px 20px 20px; }
   .blesak .druh { font-size: .85em; opacity: .75; }
-  .blesak .nazev { display: block; margin: 4px 0; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-size: 1.7em; font-weight: 600; line-height: 1.1; }
-  .blesak-tlacitko { display: inline-block; padding: 12px 24px; border-radius: 99px; background: #c93f45; color: #fff !important; font-weight: 600; text-decoration: none; }
+  .blesak .nazev { display: block; margin: 4px 0 6px; padding: 0; color: inherit; font-size: 1.7em; line-height: 1.1; }
+  .blesak .udaje { display: block; font-size: .95em; line-height: 1.45; opacity: .85; }
+  .blesak-tlacitko { display: inline-block; padding: 12px 24px; border-radius: 99px; background: #c93f45 !important; color: #fff !important; font-weight: 600; text-decoration: none !important; }
 </style>
 
 <p>Co máme doma navíc a rádi půjčíme. Půjčuje se po přihlášení na Crnčím blešáku.</p>
@@ -17,6 +18,7 @@
 
 <script>
 //<![CDATA[
+// Diakritika je zapsana kody, protoze ji Blogger ve skriptech meni
 (function () {
   var box = document.getElementById("blesak-nabidka");
   var stav = document.getElementById("blesak-stav");
@@ -41,16 +43,16 @@
         if (vec.image) { foto.src = vec.image; foto.alt = ""; foto.loading = "lazy"; }
         var text = prvek("span", "text");
         text.appendChild(prvek("span", "druh", vec.kind));
-        text.appendChild(prvek("strong", "nazev", vec.name));
-        text.appendChild(prvek("span", "udaje", vec.specs.join(" · ")));
+        text.appendChild(prvek("h3", "nazev", vec.name));
+        text.appendChild(prvek("span", "udaje", vec.specs.join(" \u00b7 ")));
         karta.appendChild(foto);
         karta.appendChild(text);
         box.appendChild(karta);
       });
-      stav.textContent = data.items.length ? "" : "Teď je všechno půjčené, zkus to později.";
+      stav.textContent = data.items.length ? "" : "Te\u010f je v\u0161echno p\u016fj\u010den\u00e9, zkus to pozd\u011bji.";
     })
     .catch(function () {
-      stav.textContent = "Nabídku se nepodařilo načíst, mrkni rovnou na blešák.";
+      stav.textContent = "Nab\u00eddku se nepoda\u0159ilo na\u010d\u00edst, mrkni rovnou na ble\u0161\u00e1k.";
     });
 })();
 //]]>

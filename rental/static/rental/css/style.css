@@ -70,6 +70,17 @@ h2 { font-size: 2.25rem; margin-top: 2.5rem; margin-bottom: 1rem; }
     background: var(--crnci-bg);
     border-bottom: 1px solid var(--crnci-line);
 }
+.back-to-blog {
+    display: block;
+    padding: .55rem 0;
+    background: var(--crnci-red);
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+.back-to-blog:hover, .back-to-blog:focus-visible { background: var(--crnci-red-dark); color: #fff; text-decoration: underline; }
+.back-to-blog .container { display: flex; align-items: center; gap: .6rem; }
+.back-to-blog .arrow { font-size: 1.5rem; line-height: 1; }
 .site-header .navbar-brand {
     font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
     font-size: 1.75rem;
@@ -107,7 +118,7 @@ h2 { font-size: 2.25rem; margin-top: 2.5rem; margin-bottom: 1rem; }
 }
 
 /* Karty věcí a výpůjčky */
-.card { scroll-margin-top: 5rem; }
+.card { scroll-margin-top: 8rem; }
 .card:target { border-color: var(--crnci-link); }
 .card, .panel {
     background: var(--crnci-card);
