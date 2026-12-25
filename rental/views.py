@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -289,3 +289,28 @@ def loan_action(request, pk, action):
         loan.save()
         messages.success(request, f"{name}: {text}.")
     return redirect("loans")
+
+
+def offer(request):
+    """Veřejný seznam věcí, které jsou teď k mání, pro stránku na blogu negri.cz.
+
+    Majitele ani výpůjčky neobsahuje, ty vidí jen přihlášení.
+    """
+    items = []
+    for kind, model in ITEM_MODELS.items():
+        list_url = request.build_absolute_uri(reverse(f"{kind}-list"))
+        for item in model.objects.filter(available=True).prefetch_related("loans"):
+            if item.current_loan:
+                continue
+            items.append({
+                "name": item.display_name,
+                "kind": model._meta.verbose_name,
+                "specs": [str(value) for _, value in item.specs],
+                "image": request.build_absolute_uri(item.image.url) if item.image else None,
+                "url": f"{list_url}#{kind}-{item.pk}",
+            })
+    response = JsonResponse({"items": items}, json_dumps_params={"ensure_ascii": False})
+    # Data jsou veřejná a bez přihlášení, číst je proto smí jakákoli stránka
+    response["Access-Control-Allow-Origin"] = "*"
+    response["Cache-Control"] = "public, max-age=300"
+    return response

@@ -21,5 +21,6 @@ urlpatterns = [
     path('loans/', views.loans, name='loans'),
     path('loans/<int:pk>/<str:action>/', views.loan_action, name='loan-action'),
     path('borrowed-items/', views.BorrowedItemsListView.as_view(), name='borrowed-items-list'),
+    path('nabidka.json', views.offer, name='offer'),
     path('calendar/', views.calendar_view, name='calendar'),
 ]
