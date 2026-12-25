@@ -9,17 +9,20 @@ from .models import Bike, Equipment, Loan, Part
 class BikeForm(forms.ModelForm):
     class Meta:
         model = Bike
-        fields = ['brand', 'model', 'year', 'color', 'type', 'image', 'available']
+        fields = ['brand', 'model', 'year', 'color', 'type', 'image', 'description', 'available']
+        widgets = {'description': forms.Textarea(attrs={'rows': 4})}
 
 class PartForm(forms.ModelForm):
     class Meta:
         model = Part
-        fields = ['name', 'size', 'material', 'color', 'image', 'available']
+        fields = ['name', 'size', 'material', 'color', 'image', 'description', 'available']
+        widgets = {'description': forms.Textarea(attrs={'rows': 4})}
 
 class EquipmentForm(forms.ModelForm):
     class Meta:
         model = Equipment
-        fields = ['name', 'size', 'material', 'color', 'image', 'available']
+        fields = ['name', 'size', 'material', 'color', 'image', 'description', 'available']
+        widgets = {'description': forms.Textarea(attrs={'rows': 4})}
 
 # class OwnerChangeForm(forms.ModelForm):
 #     owner = forms.ModelChoiceField(queryset=User.objects.all(), required=True)

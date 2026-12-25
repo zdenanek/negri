@@ -5,7 +5,8 @@
 {% block content %}
 <h1>Chci půjčit: {{ item.display_name }}</h1>
 <p>Majitel: {{ item.owner }}</p>
-{% with current=item.current_loan upcoming=item.upcoming_loans %}
+{% if item.description %}<p class="note">{{ item.description|linebreaksbr }}</p>
+{% endif %}{% with current=item.current_loan upcoming=item.upcoming_loans %}
 {% if current or upcoming %}
     <p>Obsazené termíny:</p>
     <ul>

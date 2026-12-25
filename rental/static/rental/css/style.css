@@ -133,6 +133,7 @@ h2 { font-size: 2.25rem; margin-top: 2.5rem; margin-bottom: 1rem; }
 .card dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin-bottom: 1rem; }
 .card dt { font-weight: 400; color: var(--crnci-muted); }
 .card dd { margin: 0; }
+.note { padding-left: .9rem; border-left: 3px solid var(--crnci-red); overflow-wrap: anywhere; }
 .card-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: .5rem; }
 .panel { padding: 1.25rem 1.5rem; margin-bottom: .75rem; }
 

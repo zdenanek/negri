@@ -20,6 +20,7 @@
                     {% for label, value in item.specs %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}
                     {% include "rental/_loan_state.html" %}
                 </dl>
+                {% if user.is_authenticated and item.description %}<p class="note">{{ item.description|linebreaksbr }}</p>{% endif %}
                 <div class="card-actions">
                     {% if user.is_authenticated and item.available and item.owner != user %}
                         <a href="{% url 'loan-request' kind item.pk %}" class="btn btn-danger">Chci půjčit</a>
