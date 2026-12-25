@@ -1,4 +1,5 @@
 import tempfile
+from datetime import timedelta
 from io import BytesIO, StringIO
 from pathlib import Path
 
@@ -7,9 +8,14 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 from PIL import Image
 
-from .models import Bike, Equipment, Part
+from .models import Bike, Equipment, Loan, Part
+
+
+def day(offset):
+    return timezone.localdate() + timedelta(days=offset)
 
 
 class RentalAccessTests(TestCase):
@@ -17,7 +23,8 @@ class RentalAccessTests(TestCase):
     def setUpTestData(cls):
         cls.owner = User.objects.create_user("majitel_x", password="x")
         cls.other = User.objects.create_user("kamarad_y", password="x")
-        cls.bike = Bike.objects.create(brand="Giant", model="Fathom", owner=cls.owner, temporary_owner=cls.other)
+        cls.bike = Bike.objects.create(brand="Giant", model="Fathom", owner=cls.owner)
+        Loan.objects.create(item=cls.bike, borrower=cls.other, start=day(-1), end=day(1), status="approved")
         cls.part = Part.objects.create(name="Sedlo", material="alu", owner=cls.owner)
         cls.equipment = Equipment.objects.create(name="Stojan", owner=cls.owner)
 
@@ -113,3 +120,125 @@ class PhotoMetadataTests(TestCase):
         before = old.read_bytes()
         call_command("clean_photos", stdout=out, stderr=StringIO())
         self.assertEqual(old.read_bytes(), before)
+
+
+class LoanTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.owner = User.objects.create_user("majitel", password="x")
+        cls.tom = User.objects.create_user("tom", password="x")
+        cls.eva = User.objects.create_user("eva", password="x")
+        cls.bike = Bike.objects.create(brand="Giant", model="Fathom", owner=cls.owner)
+
+    def ask(self, user, start, end, item=None, kind="bike"):
+        self.client.force_login(user)
+        url = reverse("loan-request", args=[kind, (item or self.bike).pk])
+        return self.client.post(url, {"start": day(start).isoformat(), "end": day(end).isoformat(), "note": "Díky"})
+
+    def act(self, user, loan, action):
+        self.client.force_login(user)
+        response = self.client.post(reverse("loan-action", args=[loan.pk, action]))
+        loan.refresh_from_db()
+        return response
+
+    def loan(self, start, end, borrower=None, status="approved"):
+        return Loan.objects.create(
+            item=self.bike, borrower=borrower or self.tom, start=day(start), end=day(end), status=status
+        )
+
+    def test_whole_story(self):
+        self.assertRedirects(self.ask(self.tom, 0, 3), reverse("loans"))
+        loan = Loan.objects.get()
+        self.assertEqual((loan.item, loan.borrower, loan.status), (self.bike, self.tom, "requested"))
+        self.assertIsNone(self.bike.current_loan)
+
+        self.client.force_login(self.owner)
+        page = self.client.get(reverse("loans"))
+        self.assertEqual(page.context["waiting_loans_count"], 1)
+        self.assertContains(page, "Potvrdit")
+        self.act(self.owner, loan, "approve")
+        self.assertEqual(Bike.objects.get().current_loan, loan)
+        self.assertContains(self.client.get(reverse("bike-list")), "Teď půjčené")
+
+        self.act(self.owner, loan, "return")
+        self.assertEqual((loan.status, loan.returned_on), ("returned", day(0)))
+        self.assertContains(self.client.get(reverse("borrowed-items-list")), "nikdo si nic nepučil")
+
+    def test_all_kinds_can_be_borrowed(self):
+        part = Part.objects.create(name="Sedlo", material="alu", owner=self.owner)
+        stand = Equipment.objects.create(name="Stojan", owner=self.owner)
+        self.ask(self.tom, 1, 2, part, "part")
+        self.ask(self.tom, 1, 2, stand, "equipment")
+        self.assertEqual({loan.item for loan in Loan.objects.all()}, {part, stand})
+        self.client.force_login(self.owner)
+        self.assertEqual(len(self.client.get(reverse("loans")).context["waiting"]), 2)
+
+    def test_wrong_requests(self):
+        self.loan(5, 8)
+        for start, end in ((-1, 1), (3, 2), (4, 5), (8, 9), (6, 7), (1, 20)):
+            with self.subTest(start=start, end=end):
+                self.assertEqual(self.ask(self.eva, start, end).status_code, 200)
+        self.assertEqual(Loan.objects.count(), 1)
+        self.assertEqual(self.ask(self.eva, 1, 4).status_code, 302)
+        self.assertEqual(self.ask(self.eva, 2, 3).status_code, 200)
+        self.assertEqual(self.ask(self.eva, 9, 9).status_code, 302)
+
+    def test_owner_and_unavailable_item(self):
+        self.ask(self.owner, 1, 2)
+        Bike.objects.update(available=False)
+        self.ask(self.tom, 1, 2)
+        self.assertFalse(Loan.objects.exists())
+
+    def test_overdue_item_is_blocked_today_only(self):
+        loan = self.loan(-5, -2)
+        self.assertTrue(loan.is_overdue)
+        self.assertEqual(self.ask(self.eva, 0, 1).status_code, 200)
+        self.assertEqual(self.ask(self.eva, 1, 2).status_code, 302)
+
+    def test_only_one_of_two_requests_is_approved(self):
+        first, second = self.loan(1, 3, self.tom, "requested"), self.loan(2, 4, self.eva, "requested")
+        self.act(self.owner, first, "approve")
+        self.act(self.owner, second, "approve")
+        self.assertEqual((first.status, second.status), ("approved", "requested"))
+        self.act(self.owner, second, "reject")
+        self.assertEqual(second.status, "rejected")
+
+    def test_permissions(self):
+        loan = self.loan(1, 3, status="requested")
+        for action in ("approve", "reject", "return"):
+            for user in (self.tom, self.eva):
+                self.assertEqual(self.act(user, loan, action).status_code, 403)
+        self.assertEqual(self.act(self.eva, loan, "cancel").status_code, 403)
+        self.client.force_login(self.owner)
+        self.assertEqual(self.client.get(reverse("loan-action", args=[loan.pk, "approve"])).status_code, 405)
+        self.assertEqual(self.act(self.owner, loan, "nesmysl").status_code, 302)
+        self.assertEqual(loan.status, "requested")
+        self.client.logout()
+        self.assertRedirects(self.client.get(reverse("loans")), f"{reverse('login')}?next={reverse('loans')}")
+
+    def test_cancel_only_before_start(self):
+        future, running = self.loan(2, 3), self.loan(0, 1)
+        self.act(self.tom, future, "cancel")
+        self.act(self.tom, running, "cancel")
+        self.assertEqual((future.status, running.status), ("cancelled", "approved"))
+
+    def test_requests_are_private(self):
+        self.loan(1, 2, self.tom, "requested")
+        self.client.force_login(self.eva)
+        self.assertNotContains(self.client.get(reverse("loans")), "Giant Fathom")
+
+    def test_unknown_kind(self):
+        self.client.force_login(self.tom)
+        for name in ("loan-request", "update-owner"):
+            self.assertEqual(self.client.get(reverse(name, args=["loan", 1])).status_code, 404)
+
+    def test_deleting_item_deletes_its_loans(self):
+        self.loan(1, 2)
+        self.bike.delete()
+        self.assertFalse(Loan.objects.exists())
+
+    def test_admin(self):
+        loan = self.loan(1, 2)
+        self.client.force_login(User.objects.create_superuser("sef", password="x"))
+        self.assertContains(self.client.get(reverse("admin:rental_loan_changelist")), "Giant Fathom")
+        self.assertEqual(self.client.get(reverse("admin:rental_loan_change", args=[loan.pk])).status_code, 200)

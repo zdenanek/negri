@@ -31,9 +31,8 @@
                         <strong>Rozměr:</strong> {{ part.size }}<br>
                         <strong>Materiál:</strong> {{ part.material }}<br>
                         <strong>Barva:</strong> {{ part.color }}<br>
-                        <strong>K mání:</strong> {{ part.available|yesno:"Ano,Ne" }}<br>
                     </p>
-                    {% if user.is_authenticated %}<p class="card-text">Vlastník: {{ part.owner }}</p>{% endif %}
+                    {% include "rental/_loan_state.html" with item=part kind="part" %}
                 </div>
             </div>
         </div>

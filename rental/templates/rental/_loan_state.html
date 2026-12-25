@@ -1,0 +1,16 @@
+{% with loan=item.current_loan %}
+<p class="card-text">
+    <strong>K mání:</strong>
+    {% if loan %}
+        Teď půjčené{% if loan.is_overdue %}, mělo se vrátit {% else %} do {% endif %}{{ loan.end|date:"j. n. Y" }}
+    {% else %}
+        {{ item.available|yesno:"Ano,Ne" }}
+    {% endif %}
+</p>
+{% endwith %}
+{% if user.is_authenticated %}
+    <p class="card-text">Vlastník: {{ item.owner }}</p>
+    {% if item.available and item.owner != user %}
+        <a href="{% url 'loan-request' kind item.pk %}" class="btn btn-danger btn-sm">Chci půjčit</a>
+    {% endif %}
+{% endif %}

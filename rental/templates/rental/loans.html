@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Moje půjčování{% endblock %}
+
+{% block content %}
+<h2>Moje půjčování</h2>
+
+<h4 class="mt-4">Čeká na tebe</h4>
+{% for loan in waiting %}
+    <div class="border rounded bg-white p-3 mb-2">
+        <strong>{{ loan.item.display_name }}</strong> chce {{ loan.borrower }},
+        {{ loan.start|date:"j. n. Y" }} až {{ loan.end|date:"j. n. Y" }}
+        {% if loan.note %}<br>„{{ loan.note }}“{% endif %}
+        <div class="mt-2">
+            {% include "rental/_loan_button.html" with action="approve" label="Potvrdit" style="btn-success" %}
+            {% include "rental/_loan_button.html" with action="reject" label="Odmítnout" style="btn-outline-danger" %}
+        </div>
+    </div>
+{% empty %}
+    <p>Žádná žádost.</p>
+{% endfor %}
+
+<h4 class="mt-4">Moje věci u ostatních</h4>
+{% for loan in lent %}
+    <div class="border rounded bg-white p-3 mb-2">
+        <strong>{{ loan.item.display_name }}</strong>
+        {% if loan.is_running %}má {{ loan.borrower }}{% else %}si půjčí {{ loan.borrower }}{% endif %},
+        {{ loan.start|date:"j. n. Y" }} až {{ loan.end|date:"j. n. Y" }}
+        {% if loan.is_overdue %}<span class="badge bg-danger">po termínu</span>{% endif %}
+        <div class="mt-2">
+            {% if loan.is_running %}
+                {% include "rental/_loan_button.html" with action="return" label="Vráceno" style="btn-success" %}
+            {% else %}
+                {% include "rental/_loan_button.html" with action="cancel" label="Zrušit" style="btn-outline-danger" %}
+            {% endif %}
+        </div>
+    </div>
+{% empty %}
+    <p>Všechno máš doma.</p>
+{% endfor %}
+
+<h4 class="mt-4">Co si půjčuju já</h4>
+{% for loan in mine %}
+    <div class="border rounded bg-white p-3 mb-2">
+        <strong>{{ loan.item.display_name }}</strong> (majitel: {{ loan.item.owner }}),
+        {{ loan.start|date:"j. n. Y" }} až {{ loan.end|date:"j. n. Y" }}
+        <span class="badge bg-secondary">{{ loan.get_status_display }}</span>
+        {% if loan.is_overdue %}<span class="badge bg-danger">po termínu</span>{% endif %}
+        {% if loan.can_be_cancelled %}
+            <div class="mt-2">{% include "rental/_loan_button.html" with action="cancel" label="Zrušit" style="btn-outline-danger" %}</div>
+        {% endif %}
+    </div>
+{% empty %}
+    <p>Nic. Mrkni na <a href="{% url 'bike-list' %}">bajky</a>, <a href="{% url 'part-list' %}">díly</a> nebo <a href="{% url 'equipment-list' %}">vybavení</a>.</p>
+{% endfor %}
+
+{% if history %}
+    <h4 class="mt-4">Historie</h4>
+    <ul>
+        {% for loan in history %}
+            <li>{{ loan.item.display_name }}: {{ loan.borrower }}, {{ loan.start|date:"j. n. Y" }} až {{ loan.end|date:"j. n. Y" }}, {{ loan.get_status_display }}{% if loan.returned_on %} {{ loan.returned_on|date:"j. n. Y" }}{% endif %}</li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{% endblock %}

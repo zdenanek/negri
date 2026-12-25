@@ -1,14 +1,26 @@
-from django.apps import apps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.core.exceptions import PermissionDenied
+from django.db import transaction
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 # from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 
-from .forms import BikeForm, OwnerUpdateForm, PartForm, EquipmentForm
-from .models import Bike, Part, Equipment
+from .forms import BikeForm, EquipmentForm, LoanRequestForm, OwnerUpdateForm, PartForm
+from .models import Bike, Equipment, Loan, Part
+
+ITEM_MODELS = {"bike": Bike, "part": Part, "equipment": Equipment}
+
+
+def get_item(model_type, item_id):
+    if model_type not in ITEM_MODELS:
+        raise Http404
+    return get_object_or_404(ITEM_MODELS[model_type], pk=item_id)
 
 
 class OwnerRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -19,7 +31,7 @@ class OwnerRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
 
 
 class BikeListView(ListView):
-    model = Bike
+    queryset = Bike.objects.select_related("owner").prefetch_related("loans")
     template_name = "rental/bike_list.html"
     context_object_name = "bikes"
 
@@ -96,8 +108,7 @@ class BikeDeleteView(OwnerRequiredMixin, DeleteView):
 #         return redirect("bike-list")
 
 def update_owner(request, model_type, item_id):
-    model = apps.get_model('rental', model_type.capitalize())
-    item = get_object_or_404(model, id=item_id)
+    item = get_item(model_type, item_id)
 
     if request.user != item.owner and not request.user.is_superuser:
         return redirect('home')
@@ -124,7 +135,7 @@ def update_owner(request, model_type, item_id):
     return render(request, "rental/update_owner.html", {"form": form, "item": item, "model_type": model_type})
 
 class PartListView(ListView):
-    model = Part
+    queryset = Part.objects.select_related("owner").prefetch_related("loans")
     template_name = "rental/part_list.html"
     context_object_name = "parts"
 
@@ -157,7 +168,7 @@ class PartDeleteView(OwnerRequiredMixin, DeleteView):
 
 
 class EquipmentListView(ListView):
-    model = Equipment
+    queryset = Equipment.objects.select_related("owner").prefetch_related("loans")
     template_name = "rental/equipment_list.html"
     context_object_name = "equipment"
 
@@ -195,11 +206,75 @@ def calendar_view(request):
 
 class BorrowedItemsListView(ListView):
     template_name = "rental/borrowed_items_list.html"
-    context_object_name = "borrowed_items"
+    context_object_name = "loans"
 
     def get_queryset(self):
-        borrowed_bikes = Bike.objects.filter(temporary_owner__isnull=False)
-        borrowed_parts = Part.objects.filter(temporary_owner__isnull=False)
-        borrowed_equipment = Equipment.objects.filter(temporary_owner__isnull=False)
+        return Loan.objects.running().with_items().order_by("end")
 
-        return list(borrowed_bikes) + list(borrowed_parts) + list(borrowed_equipment)
+
+@login_required
+def loan_request(request, model_type, item_id):
+    item = get_item(model_type, item_id)
+    list_url = f"{model_type}-list"
+    if item.owner == request.user:
+        messages.error(request, "Tohle je tvoje, to si půjčovat nemusíš.")
+        return redirect(list_url)
+    if not item.available:
+        messages.error(request, f"{item.display_name} teď není k mání.")
+        return redirect(list_url)
+
+    form = LoanRequestForm(request.POST or None, instance=Loan(item=item, borrower=request.user))
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, f"Žádost je zapsaná. Dej vědět majiteli ({item.owner}), web mu nic neposílá.")
+        return redirect("loans")
+    return render(request, "rental/loan_request.html", {"form": form, "item": item, "list_url": list_url})
+
+
+@login_required
+def loans(request):
+    of_owner = Loan.objects.of_owner(request.user).with_items()
+    mine = Loan.objects.filter(borrower=request.user).with_items()
+    closed = [Loan.Status.REJECTED, Loan.Status.CANCELLED, Loan.Status.RETURNED]
+    return render(request, "rental/loans.html", {
+        "waiting": of_owner.filter(status=Loan.Status.REQUESTED),
+        "lent": of_owner.filter(status=Loan.Status.APPROVED),
+        "mine": mine.exclude(status__in=closed),
+        "history": (of_owner | mine).filter(status__in=closed).order_by("-pk")[:20],
+    })
+
+
+@login_required
+@require_POST
+@transaction.atomic
+def loan_action(request, pk, action):
+    loan = get_object_or_404(Loan.objects.select_for_update(), pk=pk)
+    decides = request.user == loan.item.owner or request.user.is_superuser
+    if not decides and not (action == "cancel" and request.user == loan.borrower):
+        raise PermissionDenied
+
+    name = loan.item.display_name
+    error = None
+    if action == "approve" and loan.is_waiting:
+        if loan.end < timezone.localdate():
+            error = "Termín už uplynul, potvrdit ho nejde."
+        elif loan.conflicts().exists():
+            error = f"{name}: v tomhle termínu už je potvrzený někdo jiný."
+        else:
+            loan.status, text = Loan.Status.APPROVED, "půjčení potvrzeno"
+    elif action == "reject" and loan.is_waiting:
+        loan.status, text = Loan.Status.REJECTED, "žádost odmítnuta"
+    elif action == "cancel" and loan.can_be_cancelled:
+        loan.status, text = Loan.Status.CANCELLED, "zrušeno"
+    elif action == "return" and loan.is_running:
+        loan.status, text = Loan.Status.RETURNED, "vráceno"
+        loan.returned_on = timezone.localdate()
+    else:
+        error = "Tohle už nejde, stav se mezitím změnil."
+
+    if error:
+        messages.error(request, error)
+    else:
+        loan.save()
+        messages.success(request, f"{name}: {text}.")
+    return redirect("loans")

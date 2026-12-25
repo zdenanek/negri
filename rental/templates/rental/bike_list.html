@@ -31,9 +31,8 @@
                         <strong>Ročník:</strong> {{ bike.year }}<br>
                         <strong>Typ:</strong> {{ bike.get_type_display }}<br>
                         <strong>Barva:</strong> {{ bike.color }}<br>
-                        <strong>K mání:</strong> {{ bike.available|yesno:"Ano,Ne" }}<br>
                     </p>
-                    {% if user.is_authenticated %}<p class="card-text">Vlastník: {{ bike.owner }}</p>{% endif %}
+                    {% include "rental/_loan_state.html" with item=bike kind="bike" %}
                 </div>
             </div>
         </div>
