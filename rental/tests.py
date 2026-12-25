@@ -241,6 +241,19 @@ class LoanTests(TestCase):
         self.client.force_login(self.eva)
         self.assertNotContains(self.client.get(url), "Ještě napiš majiteli!")
 
+    def test_offer_for_blog(self):
+        Bike.objects.create(brand="Skrytý", model="bajk", owner=self.owner, available=False)
+        lent = Bike.objects.create(brand="Půjčený", model="bajk", owner=self.owner)
+        Loan.objects.create(item=lent, borrower=self.tom, start=day(-1), end=day(1), status="approved")
+        self.loan(3, 4)
+        response = self.client.get(reverse("offer"))
+        items = response.json()["items"]
+        self.assertEqual([item["name"] for item in items], ["Giant Fathom"])
+        self.assertEqual(items[0]["url"], f"http://testserver/rental/bike-list/#bike-{self.bike.pk}")
+        self.assertEqual(response["Access-Control-Allow-Origin"], "*")
+        self.assertNotContains(response, "majitel")
+        self.assertContains(self.client.get(reverse("bike-list")), f'id="bike-{self.bike.pk}"')
+
     def test_unknown_kind(self):
         self.client.force_login(self.tom)
         for name in ("loan-request", "update-owner"):

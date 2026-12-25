@@ -107,6 +107,8 @@ h2 { font-size: 2.25rem; margin-top: 2.5rem; margin-bottom: 1rem; }
 }
 
 /* Karty věcí a výpůjčky */
+.card { scroll-margin-top: 5rem; }
+.card:target { border-color: var(--crnci-link); }
 .card, .panel {
     background: var(--crnci-card);
     border: 1px solid var(--crnci-line);

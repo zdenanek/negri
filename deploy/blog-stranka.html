@@ -1,0 +1,57 @@
+<!-- Vlož do stránky na Bloggeru v režimu Zobrazení HTML. Nabídka se načítá sama z blesak.negri.cz. -->
+<style>
+  .blesak { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; margin: 24px 0; }
+  .blesak a { display: block; overflow: hidden; border: 1px solid rgba(128, 128, 128, .35); border-radius: 20px; background: rgba(128, 128, 128, .1); color: inherit; text-decoration: none; }
+  .blesak a:hover, .blesak a:focus-visible { border-color: #c93f45; }
+  .blesak .foto { display: block; width: 100%; height: 190px; margin: 0; object-fit: cover; background: rgba(128, 128, 128, .2); }
+  .blesak .text { display: block; padding: 16px 20px 20px; }
+  .blesak .druh { font-size: .85em; opacity: .75; }
+  .blesak .nazev { display: block; margin: 4px 0; font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-size: 1.7em; font-weight: 600; line-height: 1.1; }
+  .blesak-tlacitko { display: inline-block; padding: 12px 24px; border-radius: 99px; background: #c93f45; color: #fff !important; font-weight: 600; text-decoration: none; }
+</style>
+
+<p>Co máme doma navíc a rádi půjčíme. Půjčuje se po přihlášení na Crnčím blešáku.</p>
+<div class="blesak" id="blesak-nabidka"></div>
+<p id="blesak-stav">Načítám nabídku…</p>
+<p><a class="blesak-tlacitko" href="https://blesak.negri.cz/">Otevřít Crnčí blešák</a></p>
+
+<script>
+//<![CDATA[
+(function () {
+  var box = document.getElementById("blesak-nabidka");
+  var stav = document.getElementById("blesak-stav");
+
+  function prvek(tag, trida, text) {
+    var el = document.createElement(tag);
+    el.className = trida;
+    if (text) { el.textContent = text; }
+    return el;
+  }
+
+  fetch("https://blesak.negri.cz/rental/nabidka.json")
+    .then(function (r) {
+      if (!r.ok) { throw new Error(r.status); }
+      return r.json();
+    })
+    .then(function (data) {
+      data.items.forEach(function (vec) {
+        var karta = prvek("a", "karta");
+        karta.href = vec.url;
+        var foto = prvek(vec.image ? "img" : "span", "foto");
+        if (vec.image) { foto.src = vec.image; foto.alt = ""; foto.loading = "lazy"; }
+        var text = prvek("span", "text");
+        text.appendChild(prvek("span", "druh", vec.kind));
+        text.appendChild(prvek("strong", "nazev", vec.name));
+        text.appendChild(prvek("span", "udaje", vec.specs.join(" · ")));
+        karta.appendChild(foto);
+        karta.appendChild(text);
+        box.appendChild(karta);
+      });
+      stav.textContent = data.items.length ? "" : "Teď je všechno půjčené, zkus to později.";
+    })
+    .catch(function () {
+      stav.textContent = "Nabídku se nepodařilo načíst, mrkni rovnou na blešák.";
+    });
+})();
+//]]>
+</script>

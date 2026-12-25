@@ -8,7 +8,7 @@
 <div class="row g-4">
     {% for item in items %}
     <div class="col-md-6 col-lg-4">
-        <article class="card h-100">
+        <article class="card h-100" id="{{ kind }}-{{ item.pk }}">
             {% if item.image %}
                 <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.display_name }}">
             {% else %}
