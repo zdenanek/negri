@@ -166,7 +166,15 @@ h2 { font-size: 2.25rem; margin-top: 2.5rem; margin-bottom: 1rem; }
 .helptext, form ul { color: var(--crnci-muted); font-size: .9rem; }
 .errorlist { color: var(--crnci-link); list-style: none; padding: 0; font-weight: 600; }
 
-.calendar { width: 100%; max-width: 900px; height: 600px; border: 0; border-radius: 20px; background: #fff; }
+/* Kalendář akcí */
+.event { display: flex; gap: 1.25rem; max-width: 760px; }
+.event > div:last-child { min-width: 0; overflow-wrap: anywhere; }
+.event p { margin-bottom: .5rem; }
+.event p:last-child { margin-bottom: 0; }
+.event h3 { margin-bottom: .35rem; font-size: 1.6rem; }
+.event-time { color: var(--crnci-muted); }
+.event-date { flex: 0 0 3.5rem; text-align: center; color: var(--crnci-muted); }
+.event-date .day { display: block; color: var(--crnci-link); font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-size: 2.25rem; font-weight: 600; line-height: 1; }
 
 /* Patička */
 .site-footer {

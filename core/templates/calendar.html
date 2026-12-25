@@ -3,20 +3,38 @@
 {% block title %}Kalendář{% endblock %}
 
 {% block content %}
-<div>
-    <h1>Bajkovací kalendárium</h1>
-
-    <div class="mb-4">
-        <a href="https://calendar.google.com/calendar/u/0/r/eventedit?text=New+Event&dates=20231109T100000Z/20231109T110000Z&location=Location+Name&details=Event+Details"
-           class="btn btn-danger" target="_blank">
-            Přidej událost do kalendáře
-        </a>
-    </div>
-
-    <div>
-        <iframe src="https://calendar.google.com/calendar/embed?src=e1cc731947210923ddad55a298632e272317f71e1838bbea76ac6005bd6135a0%40group.calendar.google.com&ctz=Europe%2FPrague"
-                class="calendar" title="Kalendář">
-        </iframe>
-    </div>
-</div>
+<h1>Bajkovací kalendárium</h1>
+{% if failed %}
+    <div class="alert text-bg-warning" role="alert">Kalendář se teď nepovedlo načíst. Zkus to za chvíli.</div>
+{% elif events is None %}
+    <p>Kalendář ještě není napojený.</p>
+{% else %}
+    {% regroup events by start|date:"F Y" as months %}
+    {% for month in months %}
+        <h2>{{ month.grouper|capfirst }}</h2>
+        {% for event in month.list %}
+            <article class="panel event">
+                <div class="event-date" aria-hidden="true">
+                    <span class="day">{{ event.start|date:"j." }}</span>
+                    <span>{{ event.start|date:"D" }}</span>
+                </div>
+                <div>
+                    <h3>{{ event.title }}</h3>
+                    <p class="event-time">
+                        {% if event.more_days %}
+                            {{ event.start|date:"l j. n." }}{% if not event.all_day %} {{ event.start|date:"G:i" }}{% endif %}
+                            až {{ event.end|date:"l j. n." }}{% if not event.all_day %} {{ event.end|date:"G:i" }}{% endif %}
+                        {% else %}
+                            {{ event.start|date:"l j. n." }}{% if not event.all_day %}, {{ event.start|date:"G:i" }}{% if event.end != event.start %} až {{ event.end|date:"G:i" }}{% endif %}{% endif %}
+                        {% endif %}
+                    </p>
+                    {% if event.place %}<p><a href="https://www.google.com/maps/search/?api=1&amp;query={{ event.place|urlencode:'' }}" target="_blank" rel="noopener">{{ event.place }}</a></p>{% endif %}
+                    {% if event.description %}<p class="note">{{ event.description|urlize|linebreaksbr }}</p>{% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    {% empty %}
+        <p>Nic naplánovaného. Tak něco vymysli!</p>
+    {% endfor %}
+{% endif %}
 {% endblock %}

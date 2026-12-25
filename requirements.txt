@@ -1,6 +1,8 @@
-Django==5.2.20
 beautifulsoup4==4.13.4
 bleach==6.2.0
+Django==5.2.20
 gunicorn==27.0.1
+icalendar==7.3.3
 pillow==13.0.0
 python-decouple==3.8
+recurring-ical-events==3.10.3

@@ -154,4 +154,5 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = DATA_DIR / 'media'
 
-
+# Tajná adresa iCal společného kalendáře akcí, patří jen do .env
+CALENDAR_ICAL_URL = config('CALENDAR_ICAL_URL', default='')
