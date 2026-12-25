@@ -37,6 +37,11 @@ ALLOWED_HOSTS = config(
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 
+# Za nginxem se Django o HTTPS dozví jen z hlavičky. Zapnout pouze tam, kde ji
+# nginx vždy přepisuje, jinak by ji mohl podvrhnout návštěvník.
+if config('BEHIND_PROXY', default=False, cast=bool):
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
 LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'home'
 
@@ -88,13 +93,16 @@ TEMPLATES = [
 WSGI_APPLICATION = 'negriweb.wsgi.application'
 
 
+# Databáze a fotky můžou ležet mimo složku s kódem
+DATA_DIR = Path(config('DATA_DIR', default=str(BASE_DIR)))
+
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': DATA_DIR / 'db.sqlite3',
     }
 }
 
@@ -143,6 +151,6 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = DATA_DIR / 'media'
 
 

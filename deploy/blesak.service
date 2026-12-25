@@ -1,0 +1,16 @@
+[Unit]
+Description=Crnci blesak (gunicorn)
+After=network.target
+
+[Service]
+User=blesak
+Group=blesak
+WorkingDirectory=/srv/blesak/app
+ExecStart=/srv/blesak/venv/bin/gunicorn negriweb.wsgi:application --bind 127.0.0.1:8002 --workers 2 --access-logfile -
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
