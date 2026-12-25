@@ -3,8 +3,8 @@
 {% block title %}Změnit majitele{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>Změnit majitele – {{ item.display_name }}</h2>
+<div>
+    <h1>Změnit majitele – {{ item.display_name }}</h1>
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}

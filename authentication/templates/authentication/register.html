@@ -3,7 +3,7 @@
 {% block title %}Registrace{% endblock %}
 
 {% block content %}
-<h2>Registrace</h2>
+<h1>Registrace</h1>
 <form method="post">
     {% csrf_token %}
     {{ form.as_p }}

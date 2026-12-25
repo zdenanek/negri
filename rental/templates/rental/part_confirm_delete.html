@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <h2>Smazat díl</h2>
+  <h1>Smazat díl</h1>
   <form method="post">
     {% csrf_token %}
     <p>Opravdu chceš smazat díl "{{ object.name }}"?</p>

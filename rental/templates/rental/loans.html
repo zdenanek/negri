@@ -4,18 +4,18 @@
 
 {% block content %}
 {% if new_loan %}
-<div class="alert alert-warning border border-3 border-warning p-4 text-center" role="alert">
+<div class="alert text-bg-warning p-4 mb-5 text-center" role="alert">
     <p class="fs-2 fw-bold mb-2">Ještě napiš majiteli!</p>
     <p class="fs-5">Žádost o <strong>{{ new_loan.item.display_name }}</strong> je zapsaná, ale web <strong>nic neposílá</strong>. {{ new_loan.item.owner }} se o ní dozví, jen když se mu ozveš.</p>
     {% include "rental/_whatsapp_button.html" with loan=new_loan size="btn-lg" %}
 </div>
 {% endif %}
 
-<h2>Moje půjčování</h2>
+<h1>Moje půjčování</h1>
 
-<h4 class="mt-4">Čeká na tebe</h4>
+<h2>Čeká na tebe</h2>
 {% for loan in waiting %}
-    <div class="border rounded bg-white p-3 mb-2">
+    <div class="panel">
         <strong>{{ loan.item.display_name }}</strong> chce {{ loan.borrower }},
         {{ loan.start|date:"j. n. Y" }} až {{ loan.end|date:"j. n. Y" }}
         {% if loan.note %}<br>„{{ loan.note }}“{% endif %}
@@ -28,9 +28,9 @@
     <p>Žádná žádost.</p>
 {% endfor %}
 
-<h4 class="mt-4">Moje věci u ostatních</h4>
+<h2>Moje věci u ostatních</h2>
 {% for loan in lent %}
-    <div class="border rounded bg-white p-3 mb-2">
+    <div class="panel">
         <strong>{{ loan.item.display_name }}</strong>
         {% if loan.is_running %}má {{ loan.borrower }}{% else %}si půjčí {{ loan.borrower }}{% endif %},
         {{ loan.start|date:"j. n. Y" }} až {{ loan.end|date:"j. n. Y" }}
@@ -47,9 +47,9 @@
     <p>Všechno máš doma.</p>
 {% endfor %}
 
-<h4 class="mt-4">Co si půjčuju já</h4>
+<h2>Co si půjčuju já</h2>
 {% for loan in mine %}
-    <div class="border rounded bg-white p-3 mb-2">
+    <div class="panel">
         <strong>{{ loan.item.display_name }}</strong> (majitel: {{ loan.item.owner }}),
         {{ loan.start|date:"j. n. Y" }} až {{ loan.end|date:"j. n. Y" }}
         <span class="badge bg-secondary">{{ loan.get_status_display }}</span>
@@ -66,7 +66,7 @@
 {% endfor %}
 
 {% if history %}
-    <h4 class="mt-4">Historie</h4>
+    <h2>Historie</h2>
     <ul>
         {% for loan in history %}
             <li>{{ loan.item.display_name }}: {{ loan.borrower }}, {{ loan.start|date:"j. n. Y" }} až {{ loan.end|date:"j. n. Y" }}, {{ loan.get_status_display }}{% if loan.returned_on %} {{ loan.returned_on|date:"j. n. Y" }}{% endif %}</li>

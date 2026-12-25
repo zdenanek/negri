@@ -1,87 +1,165 @@
-/* Navbar styles */
-.navbar-custom {
-    background-color: #d32f2f; /* red */
+/* Vzhled podle www.negri.cz */
+@font-face {
+    font-family: "Barlow Condensed";
+    src: url("../fonts/barlow-condensed-latin-ext-600-normal.woff2") format("woff2");
+    font-weight: 600;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
-.navbar-custom .navbar-brand,
-.navbar-custom .nav-link {
-    color: #ffffff;
+@font-face {
+    font-family: "Barlow Condensed";
+    src: url("../fonts/barlow-condensed-latin-600-normal.woff2") format("woff2");
+    font-weight: 600;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-.navbar-custom .nav-link:hover {
-    color: #ffeb3b; /* subtle yellow accent */
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* Footer styles */
-footer {
-    background-color: #333333;
-    color: #ffffff;
-}
-footer a {
-    color: #ffffff;
-    text-decoration: underline;
-}
-footer a:hover {
-    color: #ffeb3b;
+[data-bs-theme="dark"] {
+    --crnci-bg: #121417;
+    --crnci-card: #1b1e23;
+    --crnci-line: #2c3037;
+    --crnci-text: #ecebe7;
+    --crnci-muted: #a3a7ae;
+    --crnci-red: #c93f45;
+    --crnci-red-dark: #b0353b;
+    --crnci-link: #f0757a;
+
+    --bs-body-bg: var(--crnci-bg);
+    --bs-body-color: var(--crnci-text);
+    --bs-body-font-family: "Inter", system-ui, sans-serif;
+    --bs-heading-color: var(--crnci-text);
+    --bs-border-color: var(--crnci-line);
+    --bs-link-color-rgb: 240, 117, 122;
+    --bs-link-hover-color-rgb: 255, 160, 163;
+    color-scheme: dark;
 }
 
-/* Body background image */
 body {
-    background-image: url('../images/gorilla_riding_trailbike.webp');
-    background-size: cover;
-    background-position: top;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-}
-
-/* Main content styles with semi-transparent overlay */
-#main-content {
-    position: relative;
-    padding: 20px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.8); /* semi-transparent white for main content */
-    z-index: 1; /* Ensures it's above the background */
-}
-
-/* Optional overlay for better readability */
-#main-content::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(255, 255, 255, 0.3); /* white overlay with transparency */
-    z-index: -1; /* Places behind the content */
-    border-radius: 8px; /* Matches content's border radius */
-}
-
-/* Bike list styles */
-.bike-list {
+    min-height: 100vh;
     display: flex;
-    flex-wrap: wrap;
-    gap: 20px; /* space between items */
-    justify-content: center;
+    flex-direction: column;
 }
 
-.bike-item {
-    flex: 1 1 250px; /* allows items to grow, shrink, and sets a base width */
-    max-width: 600px;
-    text-align: center;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    background-color: #f9f9f9;
+h1, h2, h3, h4, h5 {
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-weight: 600;
+    line-height: 1.05;
+}
+h1 { font-size: clamp(3rem, 8vw, 5rem); margin-bottom: 1.5rem; }
+h2 { font-size: 2.25rem; margin-top: 2.5rem; margin-bottom: 1rem; }
+
+/* Hlavička */
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    background: var(--crnci-bg);
+    border-bottom: 1px solid var(--crnci-line);
+}
+.site-header .navbar-brand {
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1;
+}
+.site-header .navbar-brand span { color: var(--crnci-link); }
+.site-header .nav-link { color: var(--crnci-text); }
+.site-header .nav-link:hover,
+.site-header .nav-link[aria-current] { color: var(--crnci-link); }
+
+#main-content {
+    flex: 1;
+    padding-top: 3rem;
+    padding-bottom: 4rem;
+}
+
+/* Tlačítka */
+.btn { --bs-btn-border-radius: 50rem; --bs-btn-font-weight: 600; }
+.btn-lg { --bs-btn-border-radius: 50rem; }
+.btn-sm { --bs-btn-border-radius: 50rem; --bs-btn-padding-x: .85rem; }
+.btn-primary, .btn-danger {
+    --bs-btn-bg: var(--crnci-red);
+    --bs-btn-border-color: var(--crnci-red);
+    --bs-btn-hover-bg: var(--crnci-red-dark);
+    --bs-btn-hover-border-color: var(--crnci-red-dark);
+    --bs-btn-active-bg: var(--crnci-red-dark);
+    --bs-btn-active-border-color: var(--crnci-red-dark);
+}
+.btn-outline-danger {
+    --bs-btn-color: var(--crnci-link);
+    --bs-btn-border-color: var(--crnci-link);
+    --bs-btn-hover-bg: var(--crnci-red);
+    --bs-btn-hover-border-color: var(--crnci-red);
+}
+
+/* Karty věcí a výpůjčky */
+.card, .panel {
+    background: var(--crnci-card);
+    border: 1px solid var(--crnci-line);
+    border-radius: 20px;
     overflow: hidden;
 }
+.card-body { padding: 1.5rem; display: flex; flex-direction: column; }
+.card-title { font-size: 2rem; }
+.card-img-top { height: 240px; object-fit: cover; }
+.card-img-placeholder { object-fit: contain; padding: 1.5rem; background: #d9d8d4; }
+.card dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem 1rem; margin-bottom: 1rem; }
+.card dt { font-weight: 400; color: var(--crnci-muted); }
+.card dd { margin: 0; }
+.card-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: .5rem; }
+.panel { padding: 1.25rem 1.5rem; margin-bottom: .75rem; }
 
-.bike-item img {
-    width: 100%; /* fits image within item */
-    height: auto; /* keeps aspect ratio */
-    border-radius: 4px;
-    display: block;
+/* Úvodní stránka */
+.hero {
+    display: flex;
+    align-items: flex-end;
+    min-height: min(620px, 75vh);
+    padding: clamp(1.5rem, 5vw, 3rem);
+    border-radius: 28px;
+    background:
+        linear-gradient(to top, rgba(18, 20, 23, .95) 15%, rgba(18, 20, 23, .7) 40%, rgba(18, 20, 23, 0) 62%),
+        url("../images/gorilla_riding_trailbike.webp") center 12% / cover;
 }
+.hero h1 { font-size: clamp(2.75rem, 6vw, 4.25rem); margin-bottom: .75rem; }
+.hero p { max-width: 46ch; font-size: 1.125rem; }
 
-/* Bike card image */
-.card-img-top {
-    height: 200px;
-    object-fit: cover;
+/* Formuláře */
+#main-content form:has(p) { max-width: 560px; }
+#main-content form p label { display: block; margin-bottom: .35rem; font-weight: 600; }
+#main-content form p :is(input:not([type="checkbox"], [type="file"]), select, textarea) {
+    width: 100%;
+    padding: .65rem .9rem;
+    color: var(--crnci-text);
+    background: var(--crnci-card);
+    border: 1px solid #6b7079;
+    border-radius: 12px;
 }
+#main-content form p input[type="checkbox"] { width: 1.25rem; height: 1.25rem; accent-color: var(--crnci-red); }
+.helptext, form ul { color: var(--crnci-muted); font-size: .9rem; }
+.errorlist { color: var(--crnci-link); list-style: none; padding: 0; font-weight: 600; }
+
+.calendar { width: 100%; max-width: 900px; height: 600px; border: 0; border-radius: 20px; background: #fff; }
+
+/* Patička */
+.site-footer {
+    padding: 2.5rem 0;
+    background: var(--crnci-card);
+    border-top: 1px solid var(--crnci-line);
+    color: var(--crnci-muted);
+}
+.site-footer h5 { font-size: 1.5rem; }
+.site-footer a { color: var(--crnci-text); white-space: nowrap; }

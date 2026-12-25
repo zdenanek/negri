@@ -3,8 +3,8 @@
 {% block title %}Přidat/Upravit bajk{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>{% if form.instance.pk %}Upravit bajk{% else %}Přidat bajk{% endif %}</h2>
+<div>
+    <h1>{% if form.instance.pk %}Upravit bajk{% else %}Přidat bajk{% endif %}</h1>
     <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {{ form.as_p }}

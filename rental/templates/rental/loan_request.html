@@ -3,7 +3,7 @@
 {% block title %}Půjčit: {{ item.display_name }}{% endblock %}
 
 {% block content %}
-<h2>Chci půjčit: {{ item.display_name }}</h2>
+<h1>Chci půjčit: {{ item.display_name }}</h1>
 <p>Majitel: {{ item.owner }}</p>
 {% with current=item.current_loan upcoming=item.upcoming_loans %}
 {% if current or upcoming %}

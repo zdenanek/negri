@@ -1,12 +1,16 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Tož vitaj na webovkách Crnců!</h1>
-<p>Na tvojem rozcestníku pro sdílení bajků, dílů a vercajku.</p>
-<p>
-    <a class="btn btn-danger" href="{% url 'bike-list' %}">Bajky</a>
-    <a class="btn btn-danger" href="{% url 'part-list' %}">Díly</a>
-    <a class="btn btn-danger" href="{% url 'equipment-list' %}">Vybavení</a>
-</p>
-<p>Články a reporty z výjezdů najdeš na <a href="https://www.negri.cz/">negri.cz</a>.</p>
+<section class="hero">
+    <div>
+        <h1>Tož vitaj na webovkách Crnců!</h1>
+        <p>Na tvojem rozcestníku pro sdílení bajků, dílů a vercajku.</p>
+        <p>
+            <a class="btn btn-danger btn-lg me-1 mb-2" href="{% url 'bike-list' %}">Bajky</a>
+            <a class="btn btn-danger btn-lg me-1 mb-2" href="{% url 'part-list' %}">Díly</a>
+            <a class="btn btn-danger btn-lg mb-2" href="{% url 'equipment-list' %}">Vybavení</a>
+        </p>
+        <p class="mb-0">Články a reporty z výjezdů najdeš na <a href="https://www.negri.cz/">negri.cz</a>.</p>
+    </div>
+</section>
 {% endblock %}
