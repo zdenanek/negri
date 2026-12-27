@@ -4,5 +4,5 @@
 
 {% block content %}
 <h1>Tahle pozvánka neplatí</h1>
-<p>Buď už ji někdo použil, nebo vypršela. Napiš si o novou.</p>
+<p>Buď už ji někdo použil, nebo vypršela. <a href="{% url 'invitation-request' %}">Požádej o novou</a>.</p>
 {% endblock %}

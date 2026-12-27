@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Žádosti o pozvánku{% endblock %}
+
+{% block content %}
+<h1>Žádosti o pozvánku</h1>
+
+<h2>Čeká na tebe</h2>
+{% for item in waiting %}
+    <div class="panel">
+        <strong>{{ item.name }}</strong>, {{ item.contact }}, {{ item.created_at|date:"j. n. Y" }}
+        {% if item.message %}<p class="note mt-2 mb-0">{{ item.message|linebreaksbr }}</p>{% endif %}
+        <div class="mt-3">
+            {% include "authentication/_request_button.html" with action="invite" label="Vytvořit pozvánku" style="btn-success" %}
+            {% include "authentication/_request_button.html" with action="delete" label="Odmítnout a smazat" style="btn-outline-danger" %}
+        </div>
+    </div>
+{% empty %}
+    <p>Žádná žádost.</p>
+{% endfor %}
+
+{% if invited %}
+<h2>Pozvánka čeká na použití</h2>
+{% for item in invited %}
+    <div class="panel">
+        <strong>{{ item.name }}</strong>, {{ item.contact }}
+        {% if item.invitation.is_valid %}
+            <p class="mt-2 text-break">{{ item.link }}<br><span class="helptext">Platí do {{ item.invitation.expires_at|date:"j. n. Y" }} a jen jednou.</span></p>
+        {% else %}
+            <p class="mt-2">Pozvánka už neplatí.</p>
+        {% endif %}
+        <div>
+            {% if item.invitation.is_valid %}
+                {% if item.is_email %}
+                    <a href="mailto:{{ item.contact|urlencode:'@' }}?subject={{ 'Pozvánka na Crnčí blešák'|urlencode }}&amp;body={% filter urlencode:'' %}{% include "authentication/_invitation_text.txt" %}{% endfilter %}" class="btn btn-success btn-sm">Poslat e-mailem</a>
+                {% else %}
+                    <a href="https://wa.me/{{ item.whatsapp_number }}?text={% filter urlencode:'' %}{% include "authentication/_invitation_text.txt" %}{% endfilter %}" target="_blank" rel="noopener" class="btn btn-success btn-sm">Poslat přes WhatsApp</a>
+                {% endif %}
+            {% endif %}
+            {% include "authentication/_request_button.html" with action="delete" label="Zrušit pozvánku a smazat" style="btn-outline-danger" %}
+        </div>
+    </div>
+{% endfor %}
+{% endif %}
+{% endblock %}

@@ -88,7 +88,7 @@ h2 { font-size: 2.25rem; margin-top: 2.5rem; margin-bottom: 1rem; }
     line-height: 1;
 }
 .site-header .navbar-brand span { color: var(--crnci-link); }
-.site-header .nav-link { color: var(--crnci-text); }
+.site-header .nav-link { color: var(--crnci-text); white-space: nowrap; }
 .site-header .nav-link:hover,
 .site-header .nav-link[aria-current] { color: var(--crnci-link); }
 
@@ -175,6 +175,9 @@ h2 { font-size: 2.25rem; margin-top: 2.5rem; margin-bottom: 1rem; }
 .event-time { color: var(--crnci-muted); }
 .event-date { flex: 0 0 3.5rem; text-align: center; color: var(--crnci-muted); }
 .event-date .day { display: block; color: var(--crnci-link); font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-size: 2.25rem; font-weight: 600; line-height: 1; }
+
+/* Past na roboty: mimo obrazovku, ne display: none, to roboti poznají */
+.trap { position: absolute; left: -10000px; }
 
 /* Patička */
 .site-footer {

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Chci pozvánku{% endblock %}
+
+{% block content %}
+<h1>Chci pozvánku</h1>
+<p>Blešák je pro Crnce a jejich kamarády, účet si založíš přes pozvánku. Napiš nám, kdo jsi, a my se ti ozveme.</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+    <div class="{% if field.name == 'extra_info' %}trap{% endif %}"{% if field.name == 'extra_info' %} aria-hidden="true"{% endif %}>
+        {% if field.name == 'extra_info' %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            <input type="text" name="extra_info" id="{{ field.id_for_label }}" tabindex="-1" autocomplete="off">
+        {% else %}
+            {{ field.errors }}
+            <p>{{ field.label_tag }} {{ field }}{% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Odeslat žádost</button>
+</form>
+<p class="mt-4">Už účet máš? <a href="{% url 'login' %}">Přihlas se</a>. Co s údaji děláme, najdeš v <a href="{% url 'privacy' %}">Ochraně soukromí</a>.</p>
+{% endblock %}

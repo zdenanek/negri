@@ -1,0 +1,4 @@
+<form method="post" action="{% url 'invitation-request-action' item.pk action %}" class="d-inline">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-sm {{ style }}">{{ label }}</button>
+</form>

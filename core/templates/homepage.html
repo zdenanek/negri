@@ -10,6 +10,7 @@
             <a class="btn btn-danger btn-lg me-1 mb-2" href="{% url 'part-list' %}">Díly</a>
             <a class="btn btn-danger btn-lg mb-2" href="{% url 'equipment-list' %}">Vybavení</a>
         </p>
+        {% if not user.is_authenticated %}<p>Chceš si taky půjčovat? <a href="{% url 'invitation-request' %}">Požádej o pozvánku</a>.</p>{% endif %}
         <p class="mb-0">Články a reporty z výjezdů najdeš na <a href="https://www.negri.cz/">negri.cz</a>.</p>
     </div>
 </section>

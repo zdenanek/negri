@@ -86,6 +86,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'rental.context_processors.waiting_loans',
+                'authentication.context_processors.invitation_requests',
             ],
         },
     },
