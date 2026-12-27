@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+
+{% block title %}Žádost odeslaná{% endblock %}
+
+{% block content %}
+<h1>Máme to, díky!</h1>
+<p>Žádost si přečte správce, může to pár dní trvat. Pozvánka ti přijde na telefon nebo e-mail, který jsi zadal.</p>
+<p><a href="{% url 'bike-list' %}" class="btn btn-danger">Zatím mrkni na bajky</a></p>
+{% endblock %}

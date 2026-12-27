@@ -1,16 +1,22 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.views import PasswordChangeView, PasswordResetConfirmView
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
-from .forms import OwnPasswordChangeForm
-from .models import Invitation, PasswordChangeRequired
+from .forms import InvitationRequestForm, OwnPasswordChangeForm
+from .models import Invitation, InvitationRequest, PasswordChangeRequired
+
+# Víc nevyřízených žádostí najednou nepřijmeme, ať databázi nezaplaví roboti
+MAX_WAITING_REQUESTS = 30
 
 
 @transaction.atomic
@@ -26,6 +32,8 @@ def register_view(request, token):
         invitation.used_by = user
         invitation.used_at = timezone.now()
         invitation.save()
+        # Kontakt ze žádosti už není k ničemu potřeba
+        InvitationRequest.objects.filter(invitation=invitation).delete()
         login(request, user)
         messages.success(request, f'Vítej mezi Crnci, {user.username}!')
         return redirect('home')
@@ -86,3 +94,59 @@ class PasswordResetLinkView(PasswordResetConfirmView):
         PasswordChangeRequired.objects.filter(user=self.user).delete()
         messages.success(self.request, 'Nové heslo platí a rovnou jsme tě přihlásili.')
         return response
+
+
+def invitation_request(request):
+    if request.user.is_authenticated:
+        return redirect('home')
+    form = InvitationRequestForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        waiting = InvitationRequest.objects.filter(invitation=None)
+        # Robotovi ani při opakované žádosti nic neprozrazujeme, odpověď je vždy stejná
+        ignore = form.cleaned_data['extra_info'] or waiting.filter(contact__iexact=form.cleaned_data['contact']).exists()
+        if not ignore and waiting.count() >= MAX_WAITING_REQUESTS:
+            form.add_error(None, 'Teď tu čeká moc žádostí. Zkus to prosím za pár dní.')
+        else:
+            if not ignore:
+                form.save()
+            return redirect('invitation-request-sent')
+    return render(request, 'authentication/invitation_request.html', {'form': form})
+
+
+def invitation_request_sent(request):
+    return render(request, 'authentication/invitation_request_sent.html')
+
+
+@login_required
+def invitation_requests(request):
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    requests = list(InvitationRequest.objects.select_related('invitation'))
+    for item in requests:
+        if item.invitation:
+            item.link = request.build_absolute_uri(item.invitation.get_absolute_url())
+    return render(request, 'authentication/invitation_requests.html', {
+        'waiting': [item for item in requests if not item.invitation],
+        'invited': [item for item in requests if item.invitation],
+    })
+
+
+@login_required
+@require_POST
+@transaction.atomic
+def invitation_request_action(request, pk, action):
+    if not request.user.is_superuser:
+        raise PermissionDenied
+    item = get_object_or_404(InvitationRequest.objects.select_for_update(), pk=pk)
+    if action == 'invite' and item.invitation is None:
+        item.invitation = Invitation.objects.create(note=item.name)
+        item.save()
+        messages.success(request, f'Pozvánka pro {item.name} je hotová. Teď ji pošli.')
+    elif action == 'delete':
+        # Nepoužitá pozvánka ze žádosti přestane platit taky
+        if item.invitation:
+            item.invitation.delete()
+        else:
+            item.delete()
+        messages.success(request, f'Žádost ({item.name}) je smazaná.')
+    return redirect(reverse('invitation-requests'))

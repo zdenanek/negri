@@ -1,0 +1,1 @@
+Ahoj, tady je tvoje pozvánka na Crnčí blešák, založíš si přes ni účet. Platí jen jednou: {{ item.link }}

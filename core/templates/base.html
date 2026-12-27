@@ -15,7 +15,7 @@
     <a class="back-to-blog" href="https://www.negri.cz/">
         <span class="container"><span class="arrow" aria-hidden="true">←</span> Zpět na hlavní stránku negri.cz</span>
     </a>
-    <nav class="navbar navbar-expand-lg">
+    <nav class="navbar navbar-expand-{% if user.is_authenticated %}xl{% else %}lg{% endif %}">
         <div class="container">
             <a class="navbar-brand" href="{% url 'home' %}">Crnčí <span>blešák</span></a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Zobrazit menu">
@@ -49,6 +49,11 @@
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'loans' %}"{% if request.resolver_match.url_name == 'loans' %} aria-current="page"{% endif %}>Moje půjčování{% if waiting_loans_count %} <span class="badge bg-warning text-dark">{{ waiting_loans_count }}</span>{% endif %}</a>
                         </li>
+                        {% if user.is_superuser %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'invitation-requests' %}"{% if request.resolver_match.url_name == 'invitation-requests' %} aria-current="page"{% endif %}>Pozvánky{% if invitation_requests_count %} <span class="badge bg-warning text-dark">{{ invitation_requests_count }}</span>{% endif %}</a>
+                        </li>
+                        {% endif %}
                         <!-- Add links for adding and managing bikes only for authenticated users -->
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="addItemDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -71,6 +76,9 @@
                             </ul>
                         </li>
                     {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'invitation-request' %}"{% if request.resolver_match.url_name == 'invitation-request' %} aria-current="page"{% endif %}>Chci pozvánku</a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link" href="{% url 'login' %}">Přihlásit se</a>
                         </li>

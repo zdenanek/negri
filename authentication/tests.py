@@ -6,7 +6,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Invitation, PasswordChangeRequired
+from .models import Invitation, InvitationRequest, PasswordChangeRequired
+from .views import MAX_WAITING_REQUESTS
 
 FORM = {"username": "novacek", "password1": "Kolo-Do-Kopce-29", "password2": "Kolo-Do-Kopce-29"}
 
@@ -141,3 +142,81 @@ class PasswordTests(TestCase):
     def test_forgotten_page(self):
         self.assertContains(self.client.get(reverse("login")), reverse("password-forgotten"))
         self.assertContains(self.client.get(reverse("password-forgotten")), "https://wa.me/?text=Ahoj%2C")
+
+
+class InvitationRequestTests(TestCase):
+    DATA = {"name": "Karel & syn", "contact": "+420 777 123 456", "message": "Znám Toma"}
+
+    def setUp(self):
+        self.boss = User.objects.create_superuser("sef", password="x")
+        self.url = reverse("invitation-request")
+
+    def ask(self, **changes):
+        return self.client.post(self.url, {**self.DATA, **changes})
+
+    def act(self, item, action):
+        return self.client.post(reverse("invitation-request-action", args=[item.pk, action]))
+
+    def test_whole_story(self):
+        self.assertRedirects(self.ask(), reverse("invitation-request-sent"))
+        self.client.force_login(self.boss)
+        self.assertEqual(self.client.get(reverse("home")).context["invitation_requests_count"], 1)
+        self.assertContains(self.client.get(reverse("invitation-requests")), "Znám Toma")
+        self.act(InvitationRequest.objects.get(), "invite")
+
+        invitation = Invitation.objects.get()
+        self.assertEqual(invitation.note, "Karel & syn")
+        page = self.client.get(reverse("invitation-requests"))
+        self.assertContains(page, "https://wa.me/420777123456?text=Ahoj%2C")
+        self.assertContains(page, invitation.token)
+        self.assertEqual(page.context["invitation_requests_count"], 0)
+
+        self.client.logout()
+        self.client.post(invitation.get_absolute_url(), FORM)
+        self.assertTrue(User.objects.filter(username="novacek").exists())
+        self.assertFalse(InvitationRequest.objects.exists())
+        self.assertTrue(Invitation.objects.get().used_at)
+
+    def test_contact(self):
+        for bad in ("Karel", "123", "a@b", "javascript:alert(1)", "777 123 456 volej večer"):
+            with self.subTest(bad):
+                self.assertEqual(self.ask(contact=bad).status_code, 200)
+        self.assertFalse(InvitationRequest.objects.exists())
+        for contact, number in (("777123456", "420777123456"), ("00421 905 123 456", "421905123456")):
+            self.assertEqual(InvitationRequest(contact=contact).whatsapp_number, number)
+
+    def test_email_request(self):
+        self.ask(contact="karel@example.com")
+        self.client.force_login(self.boss)
+        self.act(InvitationRequest.objects.get(), "invite")
+        self.assertContains(self.client.get(reverse("invitation-requests")), "mailto:karel@example.com?subject=Pozv")
+
+    def test_robots_duplicates_and_flood(self):
+        self.assertRedirects(self.ask(extra_info="http://spam"), reverse("invitation-request-sent"))
+        self.assertFalse(InvitationRequest.objects.exists())
+        self.ask()
+        self.assertRedirects(self.ask(), reverse("invitation-request-sent"))
+        self.assertEqual(InvitationRequest.objects.count(), 1)
+        for number in range(MAX_WAITING_REQUESTS):
+            InvitationRequest.objects.create(name="x", contact=str(number))
+        self.assertContains(self.ask(contact="novy@example.com"), "moc žádostí")
+
+    def test_reject_and_cancel(self):
+        self.ask()
+        self.client.force_login(self.boss)
+        self.act(InvitationRequest.objects.get(), "delete")
+        self.assertFalse(InvitationRequest.objects.exists())
+
+        item = InvitationRequest.objects.create(name="x", contact="777123456", invitation=Invitation.objects.create(note="x"))
+        self.act(item, "delete")
+        self.assertFalse(InvitationRequest.objects.exists() or Invitation.objects.exists())
+
+    def test_only_superuser(self):
+        self.ask()
+        item = InvitationRequest.objects.get()
+        self.assertEqual(self.client.get(reverse("invitation-requests")).status_code, 302)
+        self.client.force_login(User.objects.create_user("tom", password="x"))
+        self.assertEqual(self.client.get(reverse("invitation-requests")).status_code, 403)
+        self.assertEqual(self.act(item, "invite").status_code, 403)
+        self.assertNotContains(self.client.get(reverse("home")), reverse("invitation-requests"))
+        self.assertFalse(Invitation.objects.exists())
