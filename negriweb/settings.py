@@ -157,3 +157,7 @@ MEDIA_ROOT = DATA_DIR / 'media'
 
 # Tajná adresa iCal společného kalendáře akcí, patří jen do .env
 CALENDAR_ICAL_URL = config('CALENDAR_ICAL_URL', default='')
+
+# Upozornění správci přes ntfy: celá adresa tématu a token s právem zápisu
+NTFY_URL = config('NTFY_URL', default='')
+NTFY_TOKEN = config('NTFY_TOKEN', default='')

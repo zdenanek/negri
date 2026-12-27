@@ -1,11 +1,14 @@
 import re
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.contrib.auth.models import Permission, User
-from django.test import TestCase
+from django.core.management import CommandError, call_command
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from . import notifications
 from .models import Invitation, InvitationRequest, PasswordChangeRequired
 from .views import MAX_WAITING_REQUESTS
 
@@ -220,3 +223,37 @@ class InvitationRequestTests(TestCase):
         self.assertEqual(self.act(item, "invite").status_code, 403)
         self.assertNotContains(self.client.get(reverse("home")), reverse("invitation-requests"))
         self.assertFalse(Invitation.objects.exists())
+
+
+@override_settings(NTFY_URL="https://ntfy.example.com/blesak", NTFY_TOKEN="tk_tajny")
+class NotificationTests(TestCase):
+    DATA = {"name": "Karel", "contact": "777 123 456", "message": "Znám Toma"}
+
+    def ask(self, **changes):
+        return self.client.post(reverse("invitation-request"), {**self.DATA, **changes})
+
+    def test_request_sends_message_without_personal_data(self):
+        with patch.object(notifications, "urlopen") as web:
+            self.ask()
+            self.ask()
+            self.ask(extra_info="robot", contact="777 999 999")
+        self.assertEqual(web.call_count, 1)
+        sent = web.call_args.args[0]
+        self.assertEqual(sent.full_url, "https://ntfy.example.com/blesak")
+        self.assertEqual(sent.data.decode(), "Crnčí blešák: nová žádost o pozvánku")
+        self.assertEqual(sent.get_header("Authorization"), "Bearer tk_tajny")
+        self.assertEqual(sent.get_header("Click"), "http://testserver" + reverse("invitation-requests"))
+
+    def test_outage_does_not_stop_request(self):
+        with patch.object(notifications, "urlopen", side_effect=OSError("tk_tajny")):
+            with self.assertLogs(notifications.logger) as logs:
+                self.assertRedirects(self.ask(), reverse("invitation-request-sent"))
+        self.assertTrue(InvitationRequest.objects.exists())
+        self.assertNotIn("tk_tajny", "".join(logs.output))
+
+    def test_without_setting_nothing_is_sent(self):
+        with self.settings(NTFY_URL=""), patch.object(notifications, "urlopen") as web:
+            self.ask()
+            with self.assertRaises(CommandError):
+                call_command("test_ntfy")
+        web.assert_not_called()

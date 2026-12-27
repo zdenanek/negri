@@ -14,6 +14,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import InvitationRequestForm, OwnPasswordChangeForm
 from .models import Invitation, InvitationRequest, PasswordChangeRequired
+from .notifications import notify_admin
 
 # Víc nevyřízených žádostí najednou nepřijmeme, ať databázi nezaplaví roboti
 MAX_WAITING_REQUESTS = 30
@@ -109,6 +110,10 @@ def invitation_request(request):
         else:
             if not ignore:
                 form.save()
+                notify_admin(
+                    'Crnčí blešák: nová žádost o pozvánku',
+                    request.build_absolute_uri(reverse('invitation-requests')),
+                )
             return redirect('invitation-request-sent')
     return render(request, 'authentication/invitation_request.html', {'form': form})
 
